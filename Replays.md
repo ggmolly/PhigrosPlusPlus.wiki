@@ -1,0 +1,14 @@
+# Replays
+
+Every play is recorded to `phigros++/replays/<song id>.<difficulty>/<unix time>.pigeon`, with its pauses and the
+game's other clocks (see `phigrospp/lua/replayfile.lua`). A clock next to the play
+button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's
+result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame
+is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time. The
+replay ends on the game's result screen with every step that saves or unlocks something skipped, and its retry button
+watches it again.
+
+A tap during a replay shows the player: a seek bar, restart, 5 seconds back and forward, pause and a speed from 0.25×
+to 16×. Fast speeds and seeking play the recorded frames several at a time inside one screen frame, slow ones and the
+pause hold the game between frames, and going back restarts the song and plays fast up to there, so every speed
+judges exactly like the recording. Another tap hides the player. The game's pause button is a cross that goes back to the song list.

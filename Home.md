@@ -1,0 +1,18 @@
+# Phigros++
+
+## Making mods
+
+- [[Your first mod]]: a mod in two lines, on your device in a minute
+- [[Settings]]: toggles, sliders and buttons for your mod
+- [[Reacting to the game]]: songs starting, notes hit, songs ending
+- [[Skins and hit sounds]]: how notes look and sound
+- [[Custom charts]]: chapters of new songs, from your mod or a url
+- [[Publishing a mod]]: releases players install from the game, signing, the catalog
+- [[Mod API]]: every function, for when you know the basics
+
+## How Phigros++ works
+
+- [[Development]]: building, the tablet workflow
+- [[Updates]]: the signed bundle, releases and keys
+- [[Replays]]: how plays are recorded and played back
+- [[phigros.tools]]: sync, the player's key and what's uploaded
