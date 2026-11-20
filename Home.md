@@ -4,6 +4,7 @@
 - [[Settings]]: toggles, sliders and buttons for your mod
 - [[Reacting to the game]]: songs starting, notes hit, songs ending
 - [[Skins and hit sounds]]: how notes look and sound
+- [[Publishing a mod]]: releases players install from the game, signing, the catalog
 - [[Mod API]]: every function, for when you know the basics
 
 # How Phigros++ works
