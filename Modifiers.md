@@ -1,7 +1,7 @@
 # Modifiers
 
-Holding Play on a song opens the modifiers, and the song then plays with the picked ones, like osu!'s mods. The picks
-stay until the game closes, and show over Play.
+The song list has a **Modifiers** switch next to Mirror: it opens them, and the song then plays with the picked
+ones, like osu!'s mods. The picks stay until the game closes, and show over Play.
 
 | | Bit | Score | What it does |
 |---|---|---|---|

@@ -64,6 +64,8 @@ ui.icon("trophy")                                -- a Lucide icon (lucide.dev) a
                                                  -- square, square-check, trash-2, trophy, x, or another icon's svg
 ui.clone(button, { -150, 0 }, fn)                -- a copy of a game button moved by an offset, running fn instead
 ui.sideButton(play, 1, sprite, fn)               -- a copy of a play button one slot left of it, showing a sprite
+ui.switch("Practice", function() return on end, fn) -- a switch like the song list's Mirror one, after it and those
+                                                 -- already there: lit while the function says so, fn runs on a tap
 local page = ui.page()                           -- slides the song list out to the left and an empty page in
 page:part("cover")                               -- a copy of a song list part where it is: topbar, shadows,
                                                  -- background (the list's dimming), info (record panel), cover,
@@ -149,9 +151,8 @@ phigrospp.speed(1.5)                             -- how fast the song being play
                                                  -- whose pitch follows, and its notes. phigrospp.speed() reads it
 on("chart", function(chart) end)                 -- a song's Chart as the game loaded and mirrored it, before it's
                                                  -- laid out: what it's given then is what plays
-phigrospp.hold(button, 0.4, fn)                  -- runs fn once a finger stayed 0.4 s on a Button of the game's UI,
-                                                 -- which then gets no click from it, or on a place of the screen:
-                                                 -- phigrospp.hold(function(x, y) return x < 200 end, 0.4, fn)
+phigrospp.hold(function(x, y) return x < 200 end, 0.4, fn) -- runs fn once a finger stayed 0.4 s where the
+                                                 -- function says a point of the screen (pixels) is
 phigrospp.modifiers.play()                       -- the modifiers of the song being played as their bits, 0 for none
                                                  -- (see [[Modifiers]]), and the seed Random shuffled its chart from
 phigrospp.modifiers.pick()                       -- the ones the player picked for the next song, pick(mask) sets them
