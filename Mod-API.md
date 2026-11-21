@@ -107,6 +107,13 @@ phigrospp.busy()                                 -- seconds Phigros++ ran on the
 phigrospp.spent                                  -- seconds each mod's handlers and hooks took since load, by mod name
 on("replays", fn)                                -- a replay was recorded or deleted
 on("best", function(path) end)                   -- a recorded play beat or tied the chart's record, path is its replay
+phigrospp.replay.button("star", function() end)  -- one more button in the replay player's row, with one of ui.icon's
+                                                 -- icons, running the function when tapped
+phigrospp.replay.marks()                         -- the goods, bads and misses of the replay being watched, in order:
+                                                 -- {t = 42.5, judgement = "miss"}, t in seconds into the chart
+phigrospp.replay.state()                         -- the replay being watched, nil when none is: frames (each one's t
+                                                 -- is its song time) and cursor, the frame it's at
+phigrospp.replay.takeover()                      -- stops watching: the song starts again for the player to play
 phigrospp.read(path) phigrospp.write(path, data) -- a whole file, written through a temporary one, bundle/<path>
                                                  -- reads a file of the bundle
 phigrospp.fetch("GET", url, body, function(status, body) end, timeout) -- an HTTP request, returns its

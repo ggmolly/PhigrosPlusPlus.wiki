@@ -13,3 +13,8 @@ to 16×. Fast speeds and seeking play the recorded frames several at a time insi
 8 ms while seeking), slow ones and the pause hold the game between frames, and going back puts every note back
 (`phigrospp.jump(0)`), clears the score and plays fast from the start up to there, so every speed judges exactly like
 the recording. Another tap hides the player. The game's pause button is a cross that goes back to the song list.
+
+The seek bar marks every good (blue), bad and miss (red) where it happened. Mods read them with
+`phigrospp.replay.marks()` and add buttons to the player with `phigrospp.replay.button`: the
+[Practice](https://github.com/ggmolly/phigrospp-practice) mod's one starts the song again
+(`phigrospp.replay.takeover()`) as a practice of the mistakes nearest to where the replay was.
