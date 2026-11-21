@@ -34,6 +34,8 @@ During a song, `stats()` gives the play so far (`score`, `accuracy`, `combo`, `m
 `miss`...), and `playing()` the chart being played. `replaying()` is true while a replay is shown, so a mod can stay
 quiet then.
 
-Mods watch the game, they never change how it plays: scores stay fair and replays stay true.
+Mods watch the game, they never change how it plays: scores stay fair and replays stay true. The [[Modifiers]] are the
+one exception: what they change is written in the replay and judged again by phigros.tools, and their plays never
+reach the save. A mod that changes a play any other way calls `phigrospp.counts(false)`.
 
 Everything else (the player's records, songs, touches, timers) is in [[Mod API]].

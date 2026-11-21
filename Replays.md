@@ -1,7 +1,9 @@
 # Replays
 
 Every play is recorded to `phigros++/replays/<song id>.<difficulty>/<unix time>.pigeon`, with its pauses and the
-game's other clocks (see `phigrospp/lua/replayfile.lua`). A clock next to the play
+game's other clocks (see `phigrospp/lua/replayfile.lua`). A play with [[Modifiers]] is a version 6 file, whose header
+ends with their bits and Random's seed and whose signature starts with `phigros++ replay v6`. Any other play stays a
+version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play
 button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's
 result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame
 is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time, and a

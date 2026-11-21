@@ -15,4 +15,5 @@
 - [[Development]]: building, the tablet workflow
 - [[Updates]]: the signed bundle, releases and keys
 - [[Replays]]: how plays are recorded and played back
+- [[Modifiers]]: playing a song easier, harder or shuffled, and what such a play counts for
 - [[phigros.tools]]: sync, the player's key and what's uploaded

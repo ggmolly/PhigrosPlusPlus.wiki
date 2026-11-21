@@ -77,7 +77,10 @@ if ui.confirm({ title = "Delete replay", message = "...", yes = "Delete", danger
                                                  -- the game's popup, from a button's function or a coroutine:
                                                  -- waits for the choice and returns true for yes, danger makes yes
                                                  -- red, no = false leaves yes alone, yes = false no alone,
-                                                 -- grid = { cells = list, columns = n } in aligned columns
+                                                 -- grid = { cells = list, columns = n } in aligned columns, a cell
+                                                 -- being a text or a tile to tap: { icon = sprite, label = "Hidden",
+                                                 -- colour = {1, 0.4, 0.4, 1}, tap = fn, on = function() return lit end,
+                                                 -- note = function() return "×1.06" end }, grid.height high
                                                  -- (one column is centered),
                                                  -- input = a placeholder: a text box, its text returned second,
                                                  -- progress = fn returning (0 to 1, message): a bar, redrawn
@@ -106,7 +109,9 @@ phigrospp.platform                               -- "android" or "ios"
 phigrospp.busy()                                 -- seconds Phigros++ ran on the game's thread since it started
 phigrospp.spent                                  -- seconds each mod's handlers and hooks took since load, by mod name
 on("replays", fn)                                -- a replay was recorded or deleted
-on("best", function(path) end)                   -- a recorded play beat or tied the chart's record, path is its replay
+on("best", function(path) end)                   -- a recorded play beat or tied the chart's record (with modifiers:
+                                                 -- the best of the player's replays with the same ones), path is its replay
+phigrospp.replay.bests(list)                     -- of a chart's replays, the best for each set of modifiers, by its bits
 phigrospp.replay.button("star", function() end)  -- one more button in the replay player's row, with one of ui.icon's
                                                  -- icons, running the function when tapped
 phigrospp.replay.marks()                         -- the goods, bads and misses of the replay being watched, in order:
@@ -140,8 +145,22 @@ on("jump", function(t) end)                      -- the song jumped to t
 phigrospp.restart()                              -- puts the song being played back at its start in place, every note
                                                  -- unjudged and nothing scored, the music waiting like a fresh start
 on("restart", fn)                                -- the song was put back at its start
+phigrospp.speed(1.5)                             -- how fast the song being played runs until it's left: its music,
+                                                 -- whose pitch follows, and its notes. phigrospp.speed() reads it
+on("chart", function(chart) end)                 -- a song's Chart as the game loaded and mirrored it, before it's
+                                                 -- laid out: what it's given then is what plays
+phigrospp.hold(button, 0.4, fn)                  -- runs fn once a finger stayed 0.4 s on a Button of the game's UI,
+                                                 -- which then gets no click from it, or on a place of the screen:
+                                                 -- phigrospp.hold(function(x, y) return x < 200 end, 0.4, fn)
+phigrospp.modifiers.play()                       -- the modifiers of the song being played as their bits, 0 for none
+                                                 -- (see [[Modifiers]]), and the seed Random shuffled its chart from
+phigrospp.modifiers.pick()                       -- the ones the player picked for the next song, pick(mask) sets them
+phigrospp.modifiers.list                         -- every modifier: {id = "HR", bit = 16, name, percent, colour, icon}
+phigrospp.modifiers.total(score, mods)           -- the score a play counts for with its modifiers
+phigrospp.modifiers.strip(parent, mods, { 0, 0 }, 48) -- their plates in a row under parent, each 48 wide
 phigrospp.pauseButton(x, y)                      -- whether a point of the screen (pixels) is on the pause button
-phigrospp.counts()                               -- whether the song being played counts, false for a replay
+phigrospp.counts()                               -- whether the song being played counts, false for a replay. a play
+                                                 -- with modifiers counts: it's recorded, and saves nothing either
 phigrospp.counts(false)                          -- it doesn't: not recorded, its result shows without saving
 
 songs() song("Glaciaxion.SunsetRay.0")           -- {id, name, composer, illustrator, charts = {IN = {constant, charter}}}
