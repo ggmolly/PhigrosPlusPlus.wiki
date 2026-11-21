@@ -137,6 +137,10 @@ phigrospp.jump(42.5)                             -- puts the song being played 4
 phigrospp.jump(42.5, 60)                         -- leaves only the notes from there to 60 s on the field, whichever
                                                  -- way it goes and with none missed: a section to practise
 on("jump", function(t) end)                      -- the song jumped to t
+phigrospp.restart()                              -- puts the song being played back at its start in place, every note
+                                                 -- unjudged and nothing scored, the music waiting like a fresh start
+on("restart", fn)                                -- the song was put back at its start
+phigrospp.pauseButton(x, y)                      -- whether a point of the screen (pixels) is on the pause button
 phigrospp.counts()                               -- whether the song being played counts, false for a replay
 phigrospp.counts(false)                          -- it doesn't: not recorded, its result shows without saving
 
