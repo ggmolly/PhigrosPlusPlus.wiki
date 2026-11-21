@@ -8,20 +8,27 @@ mods/
     init.lua
     tap.png
     drag.png
-    tap.wav
+    hold.png
+    hit.png
+    tap.ogg
 ```
 
 ```lua
 -- init.lua
 skin.note("tap", "tap.png")      -- tap, drag, flick, or tap_multi for notes hit at the same time
 skin.note("drag", "drag.png")
-hitsound("tap", "tap.wav")       -- tap (holds too), drag or flick
+skin.note("hold", "hold.png")    -- a hold's body, hold_head and hold_tail for its ends
+skin.effect("hit.png", { columns = 8, rows = 4 }) -- the hit effect, as a grid of frames
+hitsound("tap", "tap.ogg")       -- tap (holds too), drag or flick
 skin.line({ ap = "#ffd27f", fc = "#7fd4ff", normal = "#ffffff" }) -- the judge line's colours
 ```
 
-- Pictures are PNG or JPG, scaled to fit inside the game's note.
-- Sounds must be WAV files in 16-bit PCM. Most audio editors can export that, or with ffmpeg:
-  `ffmpeg -i tap.mp3 -c:a pcm_s16le tap.wav`.
+- Pictures are PNG or JPG, scaled to fit inside the game's note. A hold's body is as wide as the game's and stretched
+  over the hold.
+- The hit effect's frames are read from the top left one, row by row. It also takes `seconds` (how long it plays),
+  `scale` (1 is as wide as the game's effect), `perfect` and `good` (a colour for each, like `"#ffec9f"`) and
+  `sparks = false` to hide the game's sparks around it.
+- Sounds are of any format Android plays: OGG, MP3, WAV...
 - The judge line colours are for an all perfect run (`ap`), a full combo (`fc`) and everything else (`normal`).
 
 A skin only changes how the chart looks and sounds, never what it tells the player: notes stay where the game puts

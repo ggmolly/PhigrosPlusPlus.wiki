@@ -92,6 +92,10 @@ ui.video(parent, name, pos, size, url, poster)   -- a RawImage looping a video o
 ui.fit(rawImage, texture)                        -- shows a texture, the image shrinking to its shape
 phigrospp.texture(bytes)                         -- a Texture2D of a png's or jpg's bytes
 phigrospp.share("https://phigros.tools")         -- Android's share sheet for a text, the clipboard on iOS
+local data, name = phigrospp.pick("application/zip") -- Android's file picker for mime types, from a button's function
+                                                 -- or a coroutine: waits and returns the file's bytes (32 MB at
+                                                 -- most) and name, nothing when the player backs out, nil and why
+                                                 -- when it can't be read
 phigrospp.link()                                 -- the link the app was opened with, given once
 phigrospp.feature("android.hardware.telephony")  -- whether the device has an Android hardware feature, false on iOS
 phigrospp.private()                              -- the app's own folder, which no other app can read
@@ -119,6 +123,15 @@ playing()                                        -- the chart being played, or n
 stats()                                          -- {score, accuracy, combo, maxcombo, fc, ap, perfect, good, bad, miss...}
 touches()                                        -- this frame's fingers {id, phase, x, y}, screen pixels, replayed ones while watching (none while paused)
 replaying()                                      -- true while a replay plays
+phigrospp.jump(42.5)                             -- puts the song being played 42.5 s into its chart, with its music:
+                                                 -- going forward the game misses the notes jumped over, going back
+                                                 -- the notes from there on come back unjudged, the score stays as
+                                                 -- it is. the one way to steer a song, a replay makes the same jumps
+phigrospp.jump(42.5, 60)                         -- leaves only the notes from there to 60 s on the field, whichever
+                                                 -- way it goes and with none missed: a section to practise
+on("jump", function(t) end)                      -- the song jumped to t
+phigrospp.counts()                               -- whether the song being played counts, false for a replay
+phigrospp.counts(false)                          -- it doesn't: not recorded, its result shows without saving
 
 songs() song("Glaciaxion.SunsetRay.0")           -- {id, name, composer, illustrator, charts = {IN = {constant, charter}}}
 rks() language()                                 -- the player's RKS (0 until the game computes it), "english"...
@@ -135,9 +148,16 @@ Cosmetics take files next to the mod's file. They change how the chart looks, ne
 ```lua
 chapter{ code =, title =, cover =, songs = {...} } -- a chapter of new songs ([[Custom charts]]), or
 chapter{ url =, key = }                          -- one described by a manifest at a url, signed by the key
-hitsound("tap", "tap.wav")                       -- tap (also holds), drag or flick, 16 bit pcm wav
-skin.note("tap", "tap.png")                      -- tap, drag, flick, or tap_multi... for notes hit together,
-                                                 -- scaled to fit inside the game's note
+hitsound("tap", "tap.ogg")                       -- tap (also holds), drag or flick, any sound Android plays
+skin.note("tap", "tap.png")                      -- tap, drag, flick, hold_head, hold, hold_tail, or tap_multi... for
+                                                 -- notes hit together, scaled to fit inside the game's note (a
+                                                 -- hold's body is as wide and stretched over the hold)
+skin.note("tap", function(game) return sprite end) -- or the Sprite itself, made from the game's
+skin.stretch(texture, y, height, rows)           -- a texture of `rows` rows from the `height` rows over row y of
+                                                 -- another, for a hold's body as high as the game's
+skin.effect("hit.png", { columns = 8, rows = 4, seconds = 0.5, scale = 1, perfect = "#ffec9f", good = "#b4e1ff",
+  sparks = false })                              -- the hit effect: frames from the top left, each `scale` times as
+                                                 -- wide as the game's, tinted, with or without the game's sparks
 skin.line({ ap = "#ffd27f", fc = "#7fd4ff", normal = "#ffffff" }) -- judge line colours, the chart keeps its alpha
 ```
 
@@ -160,6 +180,7 @@ skin.line({ ap = "#ffd27f", fc = "#7fd4ff", normal = "#ffffff" }) -- judge line 
 | `phigrospp.hex(s)`, `phigrospp.unhex(s)` | Bytes as hex, and back |
 | `phigrospp.crypto.verify(pub, msg, sig)` | Whether an Ed25519 signature is the key's (raw bytes) |
 | `phigrospp.phc(data)` | The chart json of a `.phc` file |
+| `phigrospp.unzip(data)` | The files of a zip as `{ path = data }`, an error for the player when a path leaves the folder or it unpacks to too much |
 | `phigrospp.decode(path)` | Decodes audio on a thread: `job:poll()` gives nothing until a `float[]`, channels and rate |
 | `unhook(id)`, `now()` | |
 | `il2cpp.gc(false)`, `il2cpp.gc(true)` | Stops the game's garbage collector, starts it again with a collection (the core stops it during songs) |
