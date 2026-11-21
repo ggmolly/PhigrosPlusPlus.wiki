@@ -97,6 +97,7 @@ phigrospp.feature("android.hardware.telephony")  -- whether the device has an An
 phigrospp.private()                              -- the app's own folder, which no other app can read
 phigrospp.frameRate(120)                         -- asks Android to keep the screen at 120 Hz when idle, none for the fastest
 phigrospp.refreshRate() phigrospp.thermal()      -- the screen's rate now (Hz), Android's thermal status (0 none to 6)
+phigrospp.targetFrameRate()                      -- the frame rate Unity aims for (Application.targetFrameRate can't be read on iOS)
 phigrospp.platform                               -- "android" or "ios"
 phigrospp.busy()                                 -- seconds Phigros++ ran on the game's thread since it started
 phigrospp.spent                                  -- seconds each mod's handlers and hooks took since load, by mod name
