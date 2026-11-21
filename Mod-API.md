@@ -110,8 +110,9 @@ phigrospp.fetch("GET", url, body, function(status, body) end, timeout) -- an HTT
 phigrospp.find(transform, "A/B")                 -- a child, the error names what's missing after a game update
 
 on("song", function(chart) end)                  -- a song starts: {id, name, difficulty = "IN", level = "15", notes...}
-on("hit", function(hit) end)                     -- {judgement = "perfect", offset = -12.5, combo = 40, x = 860, y = 320}, offset in ms (nil for
-                                                 -- misses, drags and flicks), x and y in screen pixels (nil while a replay is sought)
+on("hit", function(hit) end)                     -- {judgement = "perfect", offset = -12.5, combo = 40, note = "tap", x = 860, y = 320}:
+                                                 -- offset in ms (nil for a miss), note is tap, drag, hold or flick,
+                                                 -- x and y in screen pixels (nil while a replay is sought)
 on("pause", fn) on("resume", fn) on("leave", fn) -- leave is quitting, retrying or finishing
 on("finish", function(result) end)               -- the song ended, result is stats()
 playing()                                        -- the chart being played, or nil
