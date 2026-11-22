@@ -12,7 +12,8 @@
 | `make release` | Signs the bundle for a GitHub release (see Updates) |
 | `make logs` | Follows `adb logcat -s phigros++` |
 | `make start` / `stop` / `restart` | Controls the game |
-| `make ipa` | Builds `build/Phigros++.ipa` for iOS (see below) |
+| `make ios` | Builds `build/phigrospp.ios`, what patches the iOS game (see below) |
+| `make ipa` | Patches the game's IPA into `build/Phigros++.ipa` (see below) |
 | `make ios-logs` | Follows the iPhone's log with `idevicesyslog` |
 
 Clone with `--recursive` for the submodules in `vendor/` (Lua, Opus, Dobby). `APKS=../apks/<version>` picks the game version to build from. A
@@ -22,16 +23,23 @@ them along, they never ship.
 ## iOS
 
 Phigros++ runs on iOS from the game's own IPA, which must be decrypted (`cryptid 0`, the IPAs passed around
-usually are). `make ipa IPA=<folder>`, with the IPA saved as `Phigros.ipa` in that folder, dumps the game's methods
-into its `dump/` with Il2CppDumper (`scripts/dump.sh`), builds `build/libphigrospp.dylib` and copies the IPA with it:
+usually are). [phigros.tools](https://phigros.tools/phigrospp?device=ios) patches it in the browser, and
+`make ipa IPA=<the IPA>` does the same here: both run `scripts/ipa.ts`, which copies the IPA with Phigros++ in it.
 `UnityFramework` loads the library, the app becomes Phigros++ (`sh.molly.phigrosplusplus`) and the store's signature
 and data are left out.
 Install it with AltStore or SideStore, which sign it with your Apple ID, and launch it like any app.
 
-iOS doesn't let an app change its code, so `scripts/patch_ipa.py` writes the hooks into `UnityFramework` beforehand:
+What it patches with is `build/phigrospp.ios` (`make ios`, `scripts/build-ios.ts`): the library built for each iOS
+game of `phigrospp/GAMES`, and the strings and names of the core and `mods/`. No game file goes in it and none is
+needed to build it. A release carries it signed by the release key ([[Updates]]), and phigros.tools patches with the
+latest release's once the page checked that signature.
+
+iOS doesn't let an app change its code, so `scripts/ipa.ts` writes the hooks into `UnityFramework` beforehand:
 every method the core and `mods/` may hook (its name is a string or a table key in them, its class a name in them)
-jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. A mod hooking another method
-needs it in `mods/` when the IPA is built, or JIT: Phigros++ then writes that hook itself with Dobby.
+jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. It finds the methods as
+Il2CppDumper does, from the game's `global-metadata.dat` (version 31) and the tables `UnityFramework` registers its
+code with, and names them as its `script.json` does. A mod hooking another method needs it in `mods/` when
+`phigrospp.ios` is built, or JIT: Phigros++ then writes that hook itself with Dobby.
 
 Since iOS 26 even JIT only lets a debugger write code, so for those hooks the debugger must stay attached:
 Phigros++ gathers its hooks and stops on `brk #0xf00d` with the pages to write in, which `scripts/jit.py` serves from
@@ -58,3 +66,7 @@ game's APKs can't be published from CI, so anyone can check a release on their o
 2. Download the release's APKs into a folder and check out its tag.
 3. `make verify APKS=../apks/Phigros-<version> RELEASE=<folder>`. It builds, signs with your own key, then copies the
    release's signature onto each APK and checks it still verifies: one byte of difference fails.
+
+`phigrospp.ios` holds nothing of the game, so GitHub Actions builds it too (`.github/workflows/ios.yml`, on a
+release's tag) and prints its SHA-256. A release's file is that one behind the 64 bytes of its signature:
+`tail -c +65 phigrospp.ios | sha256sum` gives the same hash, as `make ios` does on the tag's sources.

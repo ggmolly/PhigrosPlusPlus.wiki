@@ -37,5 +37,9 @@ environment's key and publishes it. A new app (C changes or a game update) is bu
 the release before it's published. `scripts/release.sh --keygen` makes a new key: its seed goes to stdout, the public key to
 `phigrospp/release.pub`. A new key needs a new app, since every build trusts the one it was built with.
 
+A release also carries `phigrospp.ios`, what [phigros.tools](https://phigros.tools/phigrospp?device=ios) patches the
+iOS game's IPA with ([[Development]]), signed like the bundle. phigros.tools keeps the latest release's, and the page
+checks the release key's signature before patching with it.
+
 `keystore.jks` signs the APKs, so players update the app in place keeping their data. Keep it safe and out of the repo:
 whoever has it can make an app that installs over every player's game, and without it every player must uninstall.
