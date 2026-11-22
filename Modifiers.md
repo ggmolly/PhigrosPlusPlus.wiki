@@ -46,7 +46,7 @@ both or in neither, since the site only counts a replay whose touches give the r
   chart once mirrored, before the game lays it out for the screen.
 - **Hidden and Flashlight** only set a note's alpha, from `d`, its distance to its line in screen heights (its floor
   position minus its line's, times its speed, times 0.6). Hidden: `(d - 0.15) / 0.15`. Flashlight:
-  `(0.7 s - d) / (0.15 s)` with `s` 1, 0.8125 from 100 combo and 0.625 from 200. Both clamped to 0 and 1, and
+  `(0.7 s - d) / (0.15 s)` with `s` 1, 0.8125 from 100 combo and 0.75 from 200. Both clamped to 0 and 1, and
   multiplied when both are on. A hold is seen as its head is, which is on the line once its time came.
 - **Nightcore's drums** tick every half beat from the chart's start, at its first line's BPM (halved while it's 300 or
   more): a kick, a hat, a clap, a hat. Their samples are made from formulas, in `mods/modifiers.lua`.
