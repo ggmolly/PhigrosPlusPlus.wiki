@@ -8,7 +8,7 @@ ones, like osu!'s mods. The picks stay until the game closes, and show over Play
 | EZ Easy | 2 | ×0.50 | perfect, good and bad windows of 112, 252 and 308 ms |
 | HR Hard Rock | 16 | ×1.06 | windows of 57, 129 and 157 ms |
 | HT Half Time | 256 | ×0.30 | the song at 0.75×, its pitch following |
-| NC Nightcore | 512 | ×1.12 | the song at 1.5×, its pitch following, with drums |
+| NC Nightcore | 512 | ×1.12 | the song at 1.25×, its pitch following, with drums |
 | HD Hidden | 8 | ×1.06 | notes fade out as they reach their line |
 | FL Flashlight | 1024 | ×1.12 | notes only show near their line, nearer from 100 and 200 combo, in the dark |
 | SD Sudden Death | 32 | ×1 | the song ends when the combo breaks, back to the song list with nothing kept of it |
@@ -38,8 +38,8 @@ both or in neither, since the site only counts a replay whose touches give the r
   frame. What the game derives from them follows (a tap's reach and miss, a flick's 1.75 perfect windows, a hold's
   head), its fixed times don't (a drag's 100 ms, a hold's release).
 - **Half Time and Nightcore** run the game's clock at their speed (`phigrospp.speed`), so a frame's song time moves
-  0.75 or 1.5 times its delta time, which the site checks of a replay with modifiers (the median over its frames,
-  within 2%). The windows are in song time: Nightcore's perfect is 53 ms of real time.
+  0.75 or 1.25 times its delta time, which the site checks of a replay with modifiers (the median over its frames,
+  within 2%). The windows are in song time: Nightcore's perfect is 64 ms of real time.
 - **Random** moves every note whose `positionX` is from -7.5 to 7.5 by whole lanes, 5 of them 3 wide:
   `x + (lanes[lane] - lane) * 3` with `lane = floor((x + 7.5) / 3)`. `lanes` is 0 to 4 shuffled by Fisher-Yates
   (`i` from 4 down to 1, swapped with `next() % (i + 1)`) from mulberry32 seeded with the replay's seed. It runs on the
