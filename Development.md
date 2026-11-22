@@ -22,9 +22,10 @@ them along, they never ship.
 ## iOS
 
 Phigros++ runs on iOS from the game's own IPA, which must be decrypted (`cryptid 0`, the IPAs passed around
-usually are). `make ipa IPA=../apks/Phigros-ios-<version>`, with the IPA saved as `Phigros.ipa` and its il2cpp dump in
-`dump/` of that folder, builds `build/libphigrospp.dylib` and copies the IPA with it: `UnityFramework` loads the
-library, the app becomes Phigros++ (`sh.molly.phigrosplusplus`) and the store's signature and data are left out.
+usually are). `make ipa IPA=<folder>`, with the IPA saved as `Phigros.ipa` in that folder, dumps the game's methods
+into its `dump/` with Il2CppDumper (`scripts/dump.sh`), builds `build/libphigrospp.dylib` and copies the IPA with it:
+`UnityFramework` loads the library, the app becomes Phigros++ (`sh.molly.phigrosplusplus`) and the store's signature
+and data are left out.
 Install it with AltStore or SideStore, which sign it with your Apple ID, and launch it like any app.
 
 iOS doesn't let an app change its code, so `scripts/patch_ipa.py` writes the hooks into `UnityFramework` beforehand:
