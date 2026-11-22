@@ -60,12 +60,15 @@ Pages over the song list are made of copies of its own parts, so they look and m
 ```lua
 local ui = phigrospp.ui
 ui.icon("trophy")                                -- a Lucide icon (lucide.dev) as a white Sprite tinted by its Image:
-                                                 -- arrow-left, badge-check, clock, fast-forward, pause, play, rewind, skip-back,
-                                                 -- square, square-check, trash-2, trophy, x, or another icon's svg
+                                                 -- arrow-left, badge-check, check, clock, crown, fast-forward, lock, pause,
+                                                 -- play, rewind, send, skip-back, square, square-check, trash-2, trophy,
+                                                 -- users, x, or another icon's svg
 ui.clone(button, { -150, 0 }, fn)                -- a copy of a game button moved by an offset, running fn instead
 ui.sideButton(play, 1, sprite, fn)               -- a copy of a play button one slot left of it, showing a sprite
 ui.switch("Practice", function() return on end, fn) -- a switch like the song list's Mirror one, after it and those
                                                  -- already there: lit while the function says so, fn runs on a tap
+ui.shortcut("users", fn)                         -- a tab left of the chapter screen's settings and of those already
+                                                 -- there, showing an icon: asked for at each "ChapterSelector" scene
 local page = ui.page()                           -- slides the song list out to the left and an empty page in
 page:part("cover")                               -- a copy of a song list part where it is: topbar, shadows,
                                                  -- background (the list's dimming), info (record panel), cover,
@@ -90,6 +93,9 @@ ui.close(...)                                    -- closes the open popup, its c
 ui.bar(parent, name, { x, y }, { w, h }, colour) -- a bar slanted like the game's, from its top left corner
 local panel = ui.panel(canvas, name, closed)     -- a screen sliding in over a canvas and its shade: panel.transform
                                                  -- to fill, panel.close() slides it out, then closed() runs
+local canvas, width = ui.screen(name, order)     -- a canvas over everything in any scene, 1080 units high like the
+                                                 -- game's menus and `width` wide, whose buttons take taps
+ui.avatar(parent, name, pos, size, key)          -- a player's avatar in a square, from the game's key of it
 local list = ui.list(parent, name, pos, size, w) -- a list scrolling like the game's: bars w wide go in list.rows at
                                                  -- { -y * slope, -y }, list.content.sizeDelta's y is their height
 ui.video(parent, name, pos, size, url, poster)   -- a RawImage looping a video of a url or a file without sound,
@@ -101,7 +107,7 @@ local data, name = phigrospp.pick("application/zip") -- Android's file picker fo
                                                  -- or a coroutine: waits and returns the file's bytes (32 MB at
                                                  -- most) and name, nothing when the player backs out, nil and why
                                                  -- when it can't be read
-phigrospp.link()                                 -- the link the app was opened with, given once
+on("link", function(url) end)                    -- the app was opened or brought back by a phigrospp:// link
 phigrospp.feature("android.hardware.telephony")  -- whether the device has an Android hardware feature, false on iOS
 phigrospp.private()                              -- the app's own folder, which no other app can read
 phigrospp.frameRate(120)                         -- asks Android to keep the screen at 120 Hz when idle, none for the fastest
@@ -125,6 +131,8 @@ phigrospp.read(path) phigrospp.write(path, data) -- a whole file, written throug
                                                  -- reads a file of the bundle
 phigrospp.fetch("GET", url, body, function(status, body) end, timeout) -- an HTTP request, returns its
                                                  -- UnityWebRequest, timeout in seconds (30, 0 for none)
+local socket = phigrospp.socket("wss://...", {   -- a WebSocket carrying texts: socket.send(text), socket.close()
+  open = function() end, message = function(text) end, close = function() end }) -- close: it ended or never opened
 phigrospp.find(transform, "A/B")                 -- a child, the error names what's missing after a game update
 
 on("song", function(chart) end)                  -- a song starts: {id, name, difficulty = "IN", level = "15", notes...}
@@ -147,6 +155,9 @@ on("jump", function(t) end)                      -- the song jumped to t
 phigrospp.restart()                              -- puts the song being played back at its start in place, every note
                                                  -- unjudged and nothing scored, the music waiting like a fresh start
 on("restart", fn)                                -- the song was put back at its start
+phigrospp.pausing(false)                         -- the song being played can't be paused from its button nor started
+                                                 -- again until it's left, for a play others wait on. pausing() says
+                                                 -- whether it can
 phigrospp.speed(1.5)                             -- how fast the song being played runs until it's left: its music,
                                                  -- whose pitch follows, and its notes. phigrospp.speed() reads it
 on("chart", function(chart) end)                 -- a song's Chart as the game loaded and mirrored it, before it's
@@ -158,6 +169,7 @@ phigrospp.modifiers.play()                       -- the modifiers of the song be
 phigrospp.modifiers.pick()                       -- the ones the player picked for the next song, pick(mask) sets them
 phigrospp.modifiers.list                         -- every modifier: {id = "HR", bit = 16, name, percent, colour, icon}
 phigrospp.modifiers.total(score, mods)           -- the score a play counts for with its modifiers
+phigrospp.modifiers.fits(id, "IN")               -- whether a chart plays with modifiers: one with effects of its own doesn't
 phigrospp.modifiers.strip(parent, mods, { 0, 0 }, 48) -- their plates in a row under parent, each 48 wide
 phigrospp.pauseButton(x, y)                      -- whether a point of the screen (pixels) is on the pause button
 phigrospp.counts()                               -- whether the song being played counts, false for a replay. a play
@@ -165,6 +177,9 @@ phigrospp.counts()                               -- whether the song being playe
 phigrospp.counts(false)                          -- it doesn't: not recorded, its result shows without saving
 
 songs() song("Glaciaxion.SunsetRay.0")           -- {id, name, composer, illustrator, charts = {IN = {constant, charter}}}
+phigrospp.unlocked(id, "IN")                     -- whether the player can play a chart of the game: they have it unlocked
+phigrospp.play(id, "IN", mods, seed)             -- starts a chart of the game from any screen as its song list does, with
+                                                 -- these modifiers (none when left out) instead of the player's picks
 rks() language()                                 -- the player's RKS (0 until the game computes it), "english"...
 phigrospp.tag()                                  -- the player's "name#0042" on phigros.tools, nil without a profile
 records()                                        -- every chart the player has a record on:

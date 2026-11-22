@@ -16,4 +16,5 @@
 - [[Updates]]: the signed bundle, releases and keys
 - [[Replays]]: how plays are recorded and played back
 - [[Modifiers]]: playing a song easier, harder or shuffled, and what such a play counts for
+- [[Rooms]]: playing a chart with other players at the same time, and the socket that carries it
 - [[phigros.tools]]: sync, the player's key and what's uploaded

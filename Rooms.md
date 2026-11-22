@@ -1,0 +1,71 @@
+# Rooms
+
+A room is a group of up to 8 players who play the same chart at the same time and see each other's scores. Rooms
+live on phigros.tools, so a player needs a profile there ([[phigros.tools]]). They're a built-in mod
+(`mods/multiplayer/`): `init.lua` talks to the server and follows the match, `screen.lua` draws the rooms and the
+room.
+
+The tab with two people next to the chapter screen's leaderboard lists the open rooms (`GET /api/rooms`), with
+"Create a room" on its right. A room has a name (24 characters at most, links are taken out, the player's name when
+empty) and may have a password: only the players who type it join, and nothing of what such a room plays shows on
+phigros.tools. A room without one is open to anyone, shows live on `phigros.tools/rooms/<id>` and keeps its matches
+there. Invite, in the room, shares that page, whose "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens
+the game in the room, asking for the password when there's one.
+
+## In a room
+
+The room's screen covers the menus. Its players are on the left, in the order they joined: the first is the host,
+under a golden crown, and the next one takes over when the host leaves. The chart to play is on the right with its
+difficulty and modifiers, the chat under the players. Chat lines only go to the players in the room: the server
+passes them on without keeping them, and the site never gets them.
+
+The host's Chart button hides the screen so they can browse the game: playing a chart from the song list picks it
+for the room instead of starting it, with the modifiers picked there ([[Modifiers]]), and Modifiers changes them
+afterwards. A chart with effects of its own plays without modifiers, as it does alone. Rooms play the game's own EZ,
+HD, IN and AT charts, not custom ones. The host can remove a player by tapping their row, who then can't join that
+room again.
+
+Each game tells the room whether it has the chart unlocked. A player who doesn't is marked "No chart" and sits the
+match out: a room never gives a song the player doesn't own. The others tap Ready, and once everyone who has the
+chart is ready the host's Start sends them all into it, through the song list's own start (`phigrospp.play`). A
+chart played with Random is shuffled from a seed the server draws, the same for everyone.
+
+A play in a room is a play like any other: recorded, saved by the game when it has no modifiers, and sent to
+phigros.tools with the player's toggles. While it lasts, the room's scores show on the left of the screen, best
+first ("Show the room's scores while playing"). The game sends its score once it changes, twice a second at most,
+and its result when the song ends. The others wait on it, so such a play can't be paused from its button nor
+started again (`phigrospp.pausing(false)`): Retry and Instant restart do nothing, and Perfect ends the song at
+anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its
+menu then resumes or quits. A player who leaves the song before its end gave up. The match is over once nobody plays
+any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows.
+
+## The socket
+
+The game keeps one WebSocket to `wss://phigros.tools/api/room` (`phigrospp.socket`, .NET's `ClientWebSocket` that
+the game ships), carrying JSON objects named by `t`. `web/server/rooms.ts` is the other end and says what each
+means. The server greets with a nonce, which the game signs with the profile's key (`phigros.tools rooms v1\0`
+before it, so the signature is good for nothing else). Every change of the room then comes whole, scores included
+once a second while a match is played.
+
+A connection that drops is made again every 3 seconds, and the server keeps the player's place for 30: what the game
+had to say meanwhile, a result included, goes once it's back.
+
+| From the game | |
+|---|---|
+| `create`, `join`, `leave` | `name` and `password`, or `room` and `password` |
+| `chart` | The host's pick: `song` (the game's id), `level`, `mods` |
+| `able`, `ready` | Whether this game has the chart, and whether the player is ready |
+| `start`, `kick` | The host's, `kick` with a `player` id |
+| `score`, `result`, `quit` | The play as it goes, as it ended, or left before its end |
+| `chat` | `text`, 200 characters at most |
+
+| From the server | |
+|---|---|
+| `hello`, `welcome` | The nonce to sign, then the player the key is |
+| `room` | The room as it is now, `null` once out of it |
+| `start` | To those who play, with the `seed` |
+| `chat` | A `player` id and their `text` |
+| `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `elsewhere`, `no-profile` or `auth` |
+
+Rooms live in the server's memory: restarting it closes them. The matches of rooms without a password are kept in
+its database (`matches`, `match_plays`), which is what the room's page and its link previews show.

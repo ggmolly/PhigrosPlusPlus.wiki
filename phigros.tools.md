@@ -47,6 +47,8 @@ The trophy next to the chapter screen's settings shows the leaderboard without s
 `phigrospp/lua/leaderboard.lua`): the players by RKS 50 at a time, counting every record or verified replays only, and
 a player's row opens their page.
 
+The tab next to it lists the rooms players play charts together in ([[Rooms]]), which take a profile.
+
 Mods run with everything Phigros++ has (the game through il2cpp, files, the key's functions), so a mod can read the
 key: install only mods you trust.
 
