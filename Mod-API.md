@@ -121,6 +121,12 @@ on("replays", fn)                                -- a replay was recorded or del
 on("best", function(path) end)                   -- a recorded play beat or tied the chart's record (with modifiers:
                                                  -- the best of the player's replays with the same ones), path is its replay
 phigrospp.replay.bests(list)                     -- of a chart's replays, the best for each set of modifiers, by its bits
+phigrospp.replay.chunk(from)                     -- the frames of the song being played after the first `from`, as a
+                                                 -- replay of their own, and how many there are now (nil, from when
+                                                 -- none is new): a play streams with it, Rooms sends one twice a second
+phigrospp.replay.follow("name#0042")             -- plays another player's stream in game as it comes, nil stops
+phigrospp.replay.feed(data)                      -- gives what follow plays each chunk(): the first starts its chart,
+                                                 -- feed() with nothing says the stream is over
 phigrospp.replay.button("star", function() end)  -- one more button in the replay player's row, with one of ui.icon's
                                                  -- icons, running the function when tapped
 phigrospp.replay.marks()                         -- the goods, bads and misses of the replay being watched, in order:
@@ -225,6 +231,7 @@ skin.line({ ap = "#ffd27f", fc = "#7fd4ff", normal = "#ffffff" }) -- judge line 
 | `il2cpp.typeof(Class)`, `il2cpp.string(s)` | A `System.Type` or `System.String` object |
 | `il2cpp.bytes(s)`, `il2cpp.unbytes(array)` | A `byte[]` of a Lua string, and back |
 | `phigrospp.hex(s)`, `phigrospp.unhex(s)` | Bytes as hex, and back |
+| `phigrospp.base64(s)`, `phigrospp.unbase64(s)` | Bytes as base64, and back |
 | `phigrospp.crypto.verify(pub, msg, sig)` | Whether an Ed25519 signature is the key's (raw bytes) |
 | `phigrospp.phc(data)` | The chart json of a `.phc` file |
 | `phigrospp.unzip(data)` | The files of a zip as `{ path = data }`, an error for the player when a path leaves the folder or it unpacks to too much |

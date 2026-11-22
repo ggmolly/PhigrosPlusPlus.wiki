@@ -1,6 +1,7 @@
 # Rooms
 
-A room is a group of up to 8 players who play the same chart at the same time and see each other's scores. Rooms
+A room is a group of up to 8 players who play the same chart at the same time and see each other's scores, and up
+to 8 spectators who watch them play. Rooms
 live on phigros.tools, so a player needs a profile there ([[phigros.tools]]). They're a built-in mod
 (`mods/multiplayer/`): `init.lua` talks to the server and follows the match, `screen.lua` draws the rooms and the
 room.
@@ -39,6 +40,23 @@ anything but a perfect, as Sudden Death does. The game still pauses when the app
 menu then resumes or quits. A player who leaves the song before its end gave up. The match is over once nobody plays
 any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows.
 
+## Spectating
+
+Spectate, next to Invite, turns a player into a spectator: their name shows grayed, they don't play the matches nor
+count among the 8 players, and they still chat. Tapping it again makes them a player, when a place is free. One who
+joins a room full of players joins it as a spectator. The host can spectate too, and still picks the chart and starts.
+
+Every play in a room is streamed as it's played: twice a second the game sends the frames recorded since the last
+time (`phigrospp.replay.chunk`, a replay of its own). During a match a spectator taps a player to watch their play
+in game, a couple of seconds behind it (`phigrospp.replay.follow`, the replay player without its controls): a play
+followed late is judged silently up to there first, and it waits when the frames come late. The cross leaves it,
+back to the room, to watch someone else.
+
+Anyone can watch a room from its page on phigros.tools without signing in, with its password when it has one: the
+page then shows the room as its players see it (not its chat), and the play of the player picked under the chart
+player, judged as it comes by the same judge as uploaded replays. The players only see how many watch. A room takes
+one password a second, so it can't be guessed by trying them all.
+
 ## The socket
 
 The game keeps one WebSocket to `wss://phigros.tools/api/room` (`phigrospp.socket`, .NET's `ClientWebSocket` that
@@ -48,7 +66,8 @@ before it, so the signature is good for nothing else). Every change of the room 
 once a second while a match is played.
 
 A connection that drops is made again every 3 seconds, and the server keeps the player's place for 30: what the game
-had to say meanwhile, a result included, goes once it's back.
+had to say meanwhile, its frames and result included, goes once it's back. A spectator back from a dropped connection
+asks for the stream from the part it missed, the server keeps the match's streams until it ends.
 
 | From the game | |
 |---|---|
@@ -58,13 +77,18 @@ had to say meanwhile, a result included, goes once it's back.
 | `start`, `kick` | The host's, `kick` with a `player` id |
 | `score`, `result`, `quit` | The play as it goes, as it ended, or left before its end |
 | `chat` | `text`, 200 characters at most |
+| `spectate` | Whether the player spectates |
+| `frames` | The play's frames since the last ones (`data`, a replay in base64) |
+| `follow` | The `player` whose play to hear, `from` the part on (0 for all of it), `""` for none |
+| `watch` | A browser's, before any `auth`: the `room` and its `password` |
 
 | From the server | |
 |---|---|
 | `hello`, `welcome` | The nonce to sign, then the player the key is |
 | `room` | The room as it is now, `null` once out of it |
 | `start` | To those who play, with the `seed` |
-| `chat` | A `player` id and their `text` |
+| `chat` | A `player` id and their `text`, never to a browser |
+| `frames` | A `player` id and their `data`, to those who follow them |
 | `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `elsewhere`, `no-profile` or `auth` |
 
 Rooms live in the server's memory: restarting it closes them. The matches of rooms without a password are kept in
