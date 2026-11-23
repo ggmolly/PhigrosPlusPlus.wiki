@@ -23,8 +23,8 @@ passes them on without keeping them, and the site never gets them.
 The host's Chart button hides the screen so they can browse the game: playing a chart from the song list picks it
 for the room instead of starting it, with the modifiers picked there ([[Modifiers]]), and Modifiers changes them
 afterwards. A chart with effects of its own plays without modifiers, as it does alone. Rooms play the game's own EZ,
-HD, IN and AT charts, not custom ones. The host can remove a player by tapping their row, who then can't join that
-room again.
+HD, IN and AT charts, not custom ones. Tapping a player's row, the host can make them host instead or remove them,
+who then can't join that room again. Tapping the room's name renames it.
 
 Each game tells the room whether it has the chart unlocked. A player who doesn't is marked "No chart" and sits the
 match out: a room never gives a song the player doesn't own. The others tap Ready, and once everyone who has the
@@ -74,7 +74,8 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | `create`, `join`, `leave` | `name` and `password`, or `room` and `password` |
 | `chart` | The host's pick: `song` (the game's id), `level`, `mods` |
 | `able`, `ready` | Whether this game has the chart, and whether the player is ready |
-| `start`, `kick` | The host's, `kick` with a `player` id |
+| `start`, `kick`, `host` | The host's, `kick` and `host` (handing the room over) with a `player` id |
+| `rename` | The host's, with a `name` (empty names it after them) |
 | `score`, `result`, `quit` | The play as it goes, as it ended, or left before its end |
 | `chat` | `text`, 200 characters at most |
 | `spectate` | Whether the player spectates |
