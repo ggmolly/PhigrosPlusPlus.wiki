@@ -22,6 +22,15 @@ offline, and the requests sent. Tapping a row accepts or declines a request, tak
 watches their play. Both checkboxes are settings of the Phigros++ tab too, with "Tell me when a friend comes online
 or leaves".
 
+## On phigros.tools
+
+A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is
+online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take
+back. Another player's page offers to add them, or says what they already are. The browser signs these requests with
+its own key, as it does for Devices (`POST`, `PUT` and `DELETE /api/friendships`), under the same limits as the game,
+and the games of both players hear of each change at once. A browser is not a game: it never shows online, and
+watching a friend's play is in the game only.
+
 ## Toasts
 
 A friend coming online or leaving, a request, a request accepted and an invitation to a room each show a toast
