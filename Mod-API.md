@@ -193,6 +193,7 @@ phigrospp.jump(42.5)                             -- puts the song being played 4
                                                  -- it is. the one way to steer a song, a replay makes the same jumps
 phigrospp.jump(42.5, 60)                         -- leaves only the notes from there to 60 s on the field, whichever
                                                  -- way it goes and with none missed: a section to practise
+phigrospp.jump(40.5, 60, 42.5)                   -- the same with the music from 40.5 s: a lead-in before the notes
 on("jump", function(t) end)                      -- the song jumped to t
 phigrospp.restart()                              -- puts the song being played back at its start in place, every note
                                                  -- unjudged and nothing scored, the music waiting like a fresh start
