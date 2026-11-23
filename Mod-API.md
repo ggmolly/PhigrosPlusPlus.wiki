@@ -48,7 +48,16 @@ it ([[Custom charts]]), they don't change how the game's own play.
 ```lua
 on("scene", function(name) end)                  -- "ChapterSelector", "SongSelector", "Level"... also once after load
 after(2, fn) every(0.5, fn)                      -- both return a function that cancels them
-toast("Saved")                                   -- an Android toast
+toast("Saved")                                   -- a message at the bottom left of the screen for 4 seconds: three
+                                                 -- show at once, the next ones wait their turn. never over a song:
+                                                 -- one made meanwhile shows once it's left. one saying what another
+                                                 -- on screen or waiting says isn't made, whatever its icon
+toast("Saved", 8)                                -- for 8 seconds: 10 at most, a negative time is an error
+local dismiss = toast("Update ready", { seconds = 10, icon = "star", tap = function() end })
+                                                 -- with one of ui.icon's icons (or avatar = a player's, the game's
+                                                 -- key of it), running a function when tapped (as a button's
+                                                 -- does). a tap dismisses a toast, and so does the function
+                                                 -- toast returns
 local sprite = image("logo.png")                 -- a Sprite from a png or jpg next to the mod's file
 local util = require("util")                     -- util.lua (or util/init.lua) of the mod's own folder, run once
 phigrospp.dir()                                  -- the mod's folder: installed/<owner>/<name>/, mods/<name>/, or
@@ -60,9 +69,10 @@ Pages over the song list are made of copies of its own parts, so they look and m
 ```lua
 local ui = phigrospp.ui
 ui.icon("trophy")                                -- a Lucide icon (lucide.dev) as a white Sprite tinted by its Image:
-                                                 -- arrow-left, badge-check, check, clock, crown, fast-forward, lock, pause,
-                                                 -- play, rewind, send, skip-back, square, square-check, trash-2, trophy,
-                                                 -- users, x, or another icon's svg
+                                                 -- arrow-left, badge-check, check, clock, crown, eye, fast-forward,
+                                                 -- lock, pause, pencil, play, rewind, send, skip-back, square,
+                                                 -- square-check, star, trash-2, trophy, user-plus, users, x, or
+                                                 -- another icon's svg
 ui.clone(button, { -150, 0 }, fn)                -- a copy of a game button moved by an offset, running fn instead
 ui.sideButton(play, 1, sprite, fn)               -- a copy of a play button one slot left of it, showing a sprite
 ui.switch("Practice", function() return on end, fn) -- a switch like the song list's Mirror one, after it and those
@@ -90,11 +100,32 @@ if ui.confirm({ title = "Delete replay", message = "...", yes = "Delete", danger
                                                  -- input = a placeholder: a text box, its text returned second,
                                                  -- progress = fn returning (0 to 1, message): a bar, redrawn
 ui.close(...)                                    -- closes the open popup, its confirm returning what's given
+local value = ui.choose("ggmolly#0042", {        -- a popup of tiles to pick one of, called like confirm: returns the
+  { icon = "eye", label = "Watch", colour = ui.colours.green, value = "watch" } }) -- value of the one tapped, nothing
+                                                 -- when the player backs out
 ui.bar(parent, name, { x, y }, { w, h }, colour) -- a bar slanted like the game's, from its top left corner
 local panel = ui.panel(canvas, name, closed)     -- a screen sliding in over a canvas and its shade: panel.transform
                                                  -- to fill, panel.close() slides it out, then closed() runs
 local canvas, width = ui.screen(name, order)     -- a canvas over everything in any scene, 1080 units high like the
                                                  -- game's menus and `width` wide, whose buttons take taps
+local view = ui.view("my-mod")                   -- a screen of its own over the menus, like the rooms: view.show(
+                                                 -- "list") slides a panel in (another one's out), view.hide() out,
+                                                 -- view.shown() names the one showing. view.part(name, key, draw)
+                                                 -- draws a part of it again only when its key changed, placed in
+                                                 -- units from its bottom left: view.height (1080), view.width
+view.text(parent, { x, y }, 40, "Text", colour)  -- its pieces: a text, view.icon(parent, pos, size, "crown", colour),
+                                                 -- view.plate(parent, pos, size, colour, fontSize, label, ink) a
+                                                 -- slanted bar with a centred text, view.action(parent, pos, width,
+                                                 -- label, fn, lit) a button, view.back(root, fn) the back arrow,
+                                                 -- view.tappable(shape, fn) makes anything a button,
+                                                 -- view.checkbox(parent, pos, label, checked, fn) a checkbox ending
+                                                 -- at pos (ui.checkbox takes a name, a font and a size too),
+                                                 -- view.titles(root, { "Rooms", "Friends" }, "Rooms", pick) the top
+                                                 -- bar's titles for screens that go together: pick(title) runs
+                                                 -- when another one's is tapped
+ui.colours                                       -- what they're drawn in: white, dim, faint, dark, gold, green, red
+ui.toasted(x, y)                                 -- whether a point of the screen (pixels) is on a toast, for what
+                                                 -- reads the touches itself
 ui.avatar(parent, name, pos, size, key)          -- a player's avatar in a square, from the game's key of it
 local list = ui.list(parent, name, pos, size, w) -- a list scrolling like the game's: bars w wide go in list.rows at
                                                  -- { -y * slope, -y }, list.content.sizeDelta's y is their height
@@ -140,6 +171,10 @@ phigrospp.fetch("GET", url, body, function(status, body) end, timeout) -- an HTT
                                                  -- UnityWebRequest, timeout in seconds (30, 0 for none)
 local socket = phigrospp.socket("wss://...", {   -- a WebSocket carrying texts: socket.send(text), socket.close()
   open = function() end, message = function(text) end, close = function() end }) -- close: it ended or never opened
+local channel = phigrospp.channel("/api/room", domain, heard, closed) -- a socket of phigros.tools signed in
+                                                 -- with the player's key (domain goes before what's signed):
+                                                 -- heard[t](message) runs for each json object by its t, "welcome"
+                                                 -- first, closed() once it ended. channel.send takes a table
 phigrospp.find(transform, "A/B")                 -- a child, the error names what's missing after a game update
 
 on("song", function(chart) end)                  -- a song starts: {id, name, difficulty = "IN", level = "15", notes...}
@@ -194,6 +229,7 @@ records()                                        -- every chart the player has a
 appearance()                                     -- {avatar, background} the player picked, "" for the game's
 grade(996761, true)                              -- the game's letter for a score, "φ", "V", "S"... "F"
 phigrospp.emit("my-event", ...)                  -- runs on("my-event") handlers, for mods talking to each other
+on("room", function(room) end)                   -- the room the player is in changed ([[Rooms]]), nil once out of it
 ```
 
 Cosmetics take files next to the mod's file. They change how the chart looks, never what it tells the player.

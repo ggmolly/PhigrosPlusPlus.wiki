@@ -21,10 +21,10 @@ listing the game doesn't trust: a mod is shown when the signed registry names it
 signed by its author's key of the registry. A mod installed from a link has no such check, and says so.
 
 On start, the game reads the `phigrospp.version` of the latest GitHub release (`ggmolly/PhigrosPlusPlus`), its bundle's
-first line. A newer bundle for this app and game is offered in a popup on the chapter screen. Update downloads it
-under a progress bar, then the game reloads into it. A release that needs a newer app (another native, or a newer game)
-is offered the same way and opens the release page. Skip keeps that version out of the popup, the Phigros++ tab still
-offers it.
+first line. A newer bundle for this app and game is offered in a toast on the chapter screen, which waits on nobody:
+tapped, it opens a popup whose Update downloads the bundle under a progress bar, then the game reloads into it. A
+release that needs a newer app (another native, or a newer game) is offered the same way and opens the release page.
+Skip keeps that version out of the toasts, the Phigros++ tab still offers it.
 
 A downloaded bundle is `phigros++/bundle`, its Ed25519 signature first. The C side runs it only when the signature is
 the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one

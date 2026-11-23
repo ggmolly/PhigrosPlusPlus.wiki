@@ -11,11 +11,11 @@ on("song", function(chart)
 end)
 
 on("hit", function(hit)
-  if hit.combo > 0 and hit.combo % 100 == 0 then toast(hit.combo .. " combo!") end
+  if hit.combo > 0 and hit.combo % 100 == 0 then print(hit.combo .. " combo!") end
 end)
 
 on("finish", function(result)
-  print(("%s: %d, %.2f%%"):format(name, result.score, result.accuracy))
+  toast(("%s: %d, %.2f%%"):format(name, result.score, result.accuracy)) -- shown once the song is left
 end)
 ```
 

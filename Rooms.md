@@ -7,11 +7,13 @@ live on phigros.tools, so a player needs a profile there ([[phigros.tools]]). Th
 room.
 
 The tab with two people next to the chapter screen's leaderboard lists the open rooms (`GET /api/rooms`), with
-"Create a room" on its right. A room has a name (24 characters at most, links are taken out, the player's name when
+"Create a room" on its right. Its top bar reads Rooms and Friends: tapping Friends shows the player's friends
+instead ([[Friends]]). A room has a name (24 characters at most, links are taken out, the player's name when
 empty) and may have a password: only the players who type it join, and nothing of what such a room plays shows on
 phigros.tools. A room without one is open to anyone, shows live on `phigros.tools/rooms/<id>` and keeps its matches
-there. Invite, in the room, shares that page, whose "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens
-the game in the room, asking for the password when there's one.
+there. That page's "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens the game in the room, asking for
+the password when there's one. Invite, in the room, lists the player's friends who are online ([[Friends]]): a tap
+sends one a toast that joins the room.
 
 ## In a room
 
@@ -23,8 +25,8 @@ passes them on without keeping them, and the site never gets them.
 The host's Chart button hides the screen so they can browse the game: playing a chart from the song list picks it
 for the room instead of starting it, with the modifiers picked there ([[Modifiers]]), and Modifiers changes them
 afterwards. A chart with effects of its own plays without modifiers, as it does alone. Rooms play the game's own EZ,
-HD, IN and AT charts, not custom ones. Tapping a player's row, the host can make them host instead or remove them,
-who then can't join that room again. Tapping the room's name renames it.
+HD, IN and AT charts, not custom ones. Tapping a player's row, anyone can ask them to be a friend, and the host can
+make them host instead or remove them, who then can't join that room again. Tapping the room's name renames it.
 
 Each game tells the room whether it has the chart unlocked. A player who doesn't is marked "No chart" and sits the
 match out: a room never gives a song the player doesn't own. The others tap Ready, and once everyone who has the
