@@ -22,14 +22,23 @@ under a golden crown, and the next one takes over when the host leaves. The char
 difficulty and modifiers, the chat under the players. Chat lines only go to the players in the room: the server
 passes them on without keeping them, and the site never gets them.
 
-The host's Chart button hides the screen so they can browse the game: playing a chart from the song list picks it
-for the room instead of starting it, with the modifiers picked there ([[Modifiers]]), and Modifiers changes them
-afterwards. A chart with effects of its own plays without modifiers, as it does alone. Rooms play the game's own EZ,
-HD, IN and AT charts, not custom ones. Tapping a player's row, anyone can ask them to be a friend, and the host can
-make them host instead or remove them, who then can't join that room again. Tapping the room's name renames it.
+Anyone adds charts to the room. Add chart hides the screen so the player can browse the game: playing a chart from
+the song list adds it to the room instead of starting it, at the level and with the modifiers picked there
+([[Modifiers]]). The room is on the first chart added and queues the others after it, 20 at most and 3 from one
+player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or
+the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts, not custom ones.
 
-Each game tells the room whether it has the chart unlocked. A player who doesn't is marked "No chart" and sits the
-match out: a room never gives a song the player doesn't own. The others tap Ready, and once everyone who has the
+Everyone plays the room's chart their own way. A player's row shows the level and modifiers they play it with: as
+the chart was added, until they tap the level under the cover (which goes to the next level of the song they have
+unlocked) or Modifiers. A chart with effects of its own plays without modifiers, as it does alone. A match ranks its
+plays by the total their modifiers give the score, whatever the levels played.
+
+Tapping a player's row, anyone can ask them to be a friend, and the host can make them host instead or remove them,
+who then can't join that room again. Tapping the room's name renames it.
+
+Each game tells the room whether it has the chart unlocked at the level its player picked. A player who doesn't is
+marked "No chart" and sits the match out, unless they pick a level they have: a room never gives a song the player
+doesn't own. The others tap Ready, and once everyone who has the
 chart is ready the host's Start sends them all into it, through the song list's own start (`phigrospp.play`). A
 chart played with Random is shuffled from a seed the server draws, the same for everyone.
 
@@ -40,13 +49,15 @@ and its result when the song ends. The others wait on it, so such a play can't b
 started again (`phigrospp.pausing(false)`): Retry and Instant restart do nothing, and Perfect ends the song at
 anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its
 menu then resumes or quits. A player who leaves the song before its end gave up. The match is over once nobody plays
-any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows.
+any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then
+goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added
+takes its place.
 
 ## Spectating
 
 Spectate, next to Invite, turns a player into a spectator: their name shows grayed, they don't play the matches nor
 count among the 8 players, and they still chat. Tapping it again makes them a player, when a place is free. One who
-joins a room full of players joins it as a spectator. The host can spectate too, and still picks the chart and starts.
+joins a room full of players joins it as a spectator. The host can spectate too, and still starts the matches.
 
 Every play in a room is streamed as it's played: twice a second the game sends the frames recorded since the last
 time (`phigrospp.replay.chunk`, a replay of its own). During a match a spectator taps a player to watch their play
@@ -74,8 +85,12 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | From the game | |
 |---|---|
 | `create`, `join`, `leave` | `name` and `password`, or `room` and `password` |
-| `chart` | The host's pick: `song` (the game's id), `level`, `mods` |
-| `able`, `ready` | Whether this game has the chart, and whether the player is ready |
+| `queue` | A chart to add: `song` (the game's id), `level`, `mods` |
+| `unqueue` | Takes a chart back, by its `entry`: one's own, or any for the host |
+| `move` | The host's: puts the queued chart `entry` at the place `to` of the queue, from 0 |
+| `pick` | The `level` and `mods` the player plays the room's chart with |
+| `chart` | From a game older than the queue: its host's pick replaces the chart the room is on |
+| `able`, `ready` | Whether this game has the chart at the level picked, and whether the player is ready |
 | `start`, `kick`, `host` | The host's, `kick` and `host` (handing the room over) with a `player` id |
 | `rename` | The host's, with a `name` (empty names it after them) |
 | `score`, `result`, `quit` | The play as it goes, as it ended, or left before its end |
@@ -92,7 +107,7 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | `start` | To those who play, with the `seed` |
 | `chat` | A `player` id and their `text`, never to a browser |
 | `frames` | A `player` id and their `data`, to those who follow them |
-| `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `elsewhere`, `no-profile` or `auth` |
+| `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `queue` (it's full), `elsewhere`, `no-profile` or `auth` |
 
 Rooms live in the server's memory: restarting it closes them. The matches of rooms without a password are kept in
 its database (`matches`, `match_plays`), which is what the room's page and its link previews show.

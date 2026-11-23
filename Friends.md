@@ -7,7 +7,8 @@ the friends' screen.
 
 That screen goes with the rooms': the tab with two people on the chapter screen opens the rooms, whose top bar reads
 Rooms and Friends, and tapping one shows it. Tapping the avatar at the top right of the song list opens the friends
-directly (without a profile the game slides the player's name out, as it always did).
+directly (without a profile the game slides the player's name out, as it always did). The two screens take turns: a room
+just entered closes the friends, and the friends opened from a room hide it until they're closed.
 
 - **Add a friend**, at the top right, takes a name and number (`Name#0042`): the bottom of the screen shows the
   player's own. The other player gets a request, and both are friends once it's accepted. In a room, tapping a
@@ -24,7 +25,8 @@ or leaves".
 ## Toasts
 
 A friend coming online or leaving, a request, a request accepted and an invitation to a room each show a toast
-(`toast`, see [[Mod API]]) with the friend's avatar, name and number. Nothing is told during a song: no toast shows
+(`toast`, see [[Mod API]]) with the friend's avatar, name and number. The requests that came while the game was
+closed are told together at launch ("2 pending friend requests"), and that toast opens the friends' screen. Nothing is told during a song: no toast shows
 over one, and what friends did meanwhile is dropped. Tapping a request's toast opens the friends' screen, tapping an
 invitation's joins the room as its `phigrospp://room/<id>` link does.
 
