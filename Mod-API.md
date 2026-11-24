@@ -33,8 +33,10 @@ Every class of the game and of Unity, by full name: `CS.UnityEngine.GameObject`,
 
 ### `HookCallbacks`
 
-- `before?` `fun(self: Unity, ...)`
-- `after?` `fun(self: Unity, ...): any`: returning a value replaces the result
+| Field | Type | |
+|---|---|---|
+| `before?` | `fun(self: Unity, ...)` |  |
+| `after?` | `fun(self: Unity, ...): any` | returning a value replaces the result |
 
 ### `hook(class, name, callbacks)` `hook(class, name, params, callbacks)`
 
@@ -46,11 +48,24 @@ hook(CS.ScoreControl, "Perfect", {
 })
 ```
 
-- returns `integer`: for `unhook`
+| Parameter | Type | |
+|---|---|---|
+| `class` | `Unity` |  |
+| `name` | `string` |  |
+| `callbacks` | `HookCallbacks` |  |
+
+Returns `integer` (id): for `unhook`
 
 ### `unhook(id)`
 
-- `id` `integer`: what `hook` returned
+```lua
+local id = hook(CS.ScoreControl, "Perfect", { after = function() print("perfect") end })
+unhook(id) -- the method runs as the game wrote it again
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `integer` | what `hook` returned |
 
 ## Events
 
@@ -80,10 +95,34 @@ used most.
 ### `on(event, fn)`
 
 Runs the function each time the event happens.
+```lua
+on("hit", function(hit)
+  if hit.judgement == "miss" then print("missed a " .. hit.note) end --> missed a flick
+end)
+on("finish", function(result)
+  toast(("%d, %.2f%%"):format(result.score, result.accuracy)) --> 996761, 99.68%
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `event` | `Event` |  |
+| `fn` | `function` |  |
 
 ### `phigrospp.emit(event, ...)`
 
 Runs the `on(event)` handlers with these arguments.
+```lua
+-- in one mod
+phigrospp.emit("section", 42.5, 60)
+-- in another
+on("section", function(from, to) print(from, to) end) --> 42.5	60
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `event` | `string` |  |
+| `...` | `any` |  |
 
 ## Settings
 
@@ -104,32 +143,101 @@ if enabled() then end
 enabled(false)
 ```
 
-- `options?` `table`: `{ min, max, step =, unit =, hint = }` for a slider, the values for a choice
+| Parameter | Type | |
+|---|---|---|
+| `label` | `string` |  |
+| `default` | `T` |  |
+| `options?` | `table` | `{ min, max, step =, unit =, hint = }` for a slider, the values for a choice |
+| `tab?` | `string` |  |
+| `shown?` | `fun(): boolean` |  |
+
+Returns `fun(value?: T): T`
 
 ### `button(label, fn, tab?, shown?, danger?)`
 
 A button running a function. A label can be a function, the button follows what it returns. `danger` makes the
 label red, for what can't be undone.
+```lua
+button("Say hello", function() toast("Hello") end)
+local taps = 0
+button(function() return ("Tapped %d times"):format(taps) end, function() taps = taps + 1 end, "My mod")
+button("Forget my records", forget, "My mod", nil, true) -- red, for what can't be undone
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `label` | `string\|fun(): string` |  |
+| `fn` | `fun()` |  |
+| `tab?` | `string` |  |
+| `shown?` | `fun(): boolean` |  |
+| `danger?` | `boolean` |  |
 
 ### `link(label, fn, tab?, shown?)`
 
 A label with the game's arrow button, as on its Misc page.
+```lua
+link("Open the docs", function() CS.UnityEngine.Application.OpenURL("https://docs.phigros.tools") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `label` | `string\|fun(): string` |  |
+| `fn` | `fun()` |  |
+| `tab?` | `string` |  |
+| `shown?` | `fun(): boolean` |  |
 
 ### `progress(fn, tab?, shown?)`
 
 A bar filled from 0 to 1, redrawn every frame: `fn` returns how far along it is and a text for its middle, or
 `{ left =, center =, right = }`.
+```lua
+progress(function()
+  local done = now() % 5 / 5
+  return done, ("Downloading, %d%%"):format(math.floor(done * 100))
+end, "My mod")
+progress(function() return 0.25, { left = "song.zip", right = "10 / 40 MB" } end, "My mod")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `fn` | `fun(): number, (string\|table)?` |  |
+| `tab?` | `string` |  |
+| `shown?` | `fun(): boolean` |  |
 
 ### `row(height, draw, tab?, shown?)`
 
 An empty row `height` high that `draw` fills each time the settings are built, for a preview: `area` is its
 RectTransform, as wide as the tab's rows.
+```lua
+row(190, function(area)
+  phigrospp.ui.cover(area, "my-preview", { 40, 170 }, { 300, 150 }, "Glaciaxion.SunsetRay.0")
+end, "My mod")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `height` | `number` |  |
+| `draw` | `fun(area: Unity)` |  |
+| `tab?` | `string` |  |
+| `shown?` | `fun(): boolean` |  |
 
 ### `tab(name, shown?, draw?)`
 
 A tab shown only while `shown` returns true. The tab "Profile" puts rows on the game's Profile page. Given `draw`,
 the tab draws its page itself each time the settings are built: `view` is a RectTransform as high as the list,
 centred on screen, and `font` the game's.
+```lua
+local debug = setting("Debug", false)
+tab("Debug tools", function() return debug() end) -- the tab shows while Debug is on
+button("Dump the scene", function() print(scene()) end, "Debug tools")
+setting("Show my RKS", true, "Profile")             -- a row on the game's Profile page
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+| `shown?` | `fun(): boolean` |  |
+| `draw?` | `fun(view: Unity, font: Unity)` |  |
 
 ## Timers, toasts and files
 
@@ -139,25 +247,61 @@ Everything below hands out plain Lua copies: mods watch the game, they never ste
 ### `scene()`
 
 The current scene's name: "ChapterSelector", "SongSelector", "Level"...
+```lua
+print(scene()) --> SongSelector
+if scene() == "Level" then toast("Later") end
+```
+
+Returns `string`
 
 ### `after(seconds, fn)`
 
 Runs `fn` once in `seconds`.
+```lua
+after(2, function() toast("Two seconds later") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seconds` | `number` |  |
+| `fn` | `fun()` |  |
+
+Returns `fun()` (cancel)
 
 ### `every(seconds, fn)`
 
 Runs `fn` every `seconds`.
+```lua
+local stop = every(0.5, function() print(stats().combo) end)
+stop() -- it doesn't run again
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seconds` | `number` |  |
+| `fn` | `fun()` |  |
+
+Returns `fun()` (cancel)
 
 ### `now()`
 
 Seconds since the game started.
+```lua
+local start = now()
+local list = records()
+print(("%d records in %.3f s"):format(#list, now() - start)) --> 84 records in 0.012 s
+```
+
+Returns `number`
 
 ### `ToastOptions`
 
-- `seconds?` `number`: at most 10
-- `icon?` `Icon`: one of `ui.icon`'s icons
-- `avatar?` `string`: a player's avatar, the game's key of it
-- `tap?` `fun()`: runs when tapped, as a button's function does
+| Field | Type | |
+|---|---|---|
+| `seconds?` | `number` | at most 10 |
+| `icon?` | `Icon` | one of `ui.icon`'s icons |
+| `avatar?` | `string` | a player's avatar, the game's key of it |
+| `tap?` | `fun()` | runs when tapped, as a button's function does |
 
 ### `toast(message, options?)`
 
@@ -170,23 +314,84 @@ toast("Saved", 8)
 local dismiss = toast("Update ready", { seconds = 10, icon = "star", tap = function() end })
 ```
 
-- `options?` `number|ToastOptions`: seconds, 10 at most, a negative time is an error
+| Parameter | Type | |
+|---|---|---|
+| `message` | `any` |  |
+| `options?` | `number\|ToastOptions` | seconds, 10 at most, a negative time is an error |
+
+Returns `fun()` (dismiss)
 
 ### `image(path)`
 
 A Sprite from a png or jpg next to the mod's file.
+```lua
+local logo = image("logo.png") -- logo.png next to init.lua
+phigrospp.ui.rect(parent, "my-logo", { 40, 40 }, { 128, 128 }, { 1, 1, 1, 1 }).sprite = logo
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `path` | `string` |  |
+
+Returns `Sprite`
 
 ### `phigrospp.dir()`
 
 The mod's folder: `installed/<owner>/<name>/`, `mods/<name>/`, or `mods/` for a single file.
+```lua
+print(phigrospp.dir()) --> /sdcard/Android/data/sh.molly.phigrosplusplus/files/phigros++/mods/hello/
+local notes = phigrospp.read(phigrospp.dir() .. "notes.txt")
+```
+
+Returns `string`
 
 ### `phigrospp.read(path)`
 
 A whole file. `bundle/<path>` reads a file of the bundle.
+```lua
+local text = phigrospp.read(phigrospp.root .. "/my-mod.json")
+local words = phigrospp.read("bundle/words.txt") -- a file of the bundle
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `path` | `string` |  |
+
+Returns `string`
+
+### `phigrospp.json.encode(object)`
+
+A table as json, and back. The table is flat: its values are strings, numbers and booleans.
+```lua
+print(phigrospp.json.encode({ plays = 3, name = "hi" })) --> {"plays":3,"name":"hi"}
+print(phigrospp.json.decode('{"version":"0.3.0"}').version) --> 0.3.0
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `object` | `table` |  |
+
+Returns `string`
+
+### `phigrospp.json.decode(json)`
+
+| Parameter | Type | |
+|---|---|---|
+| `json` | `string` |  |
+
+Returns `any`
 
 ### `phigrospp.write(path, data)`
 
 Writes a whole file, through a temporary one so a crash never leaves half of it.
+```lua
+phigrospp.write(phigrospp.root .. "/my-mod.json", phigrospp.json.encode({ plays = 3 }))
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `path` | `string` |  |
+| `data` | `string` |  |
 
 ### `phigrospp.root`
 
@@ -197,12 +402,26 @@ The phigros++ folder, where mods keep their files.
 ### `phigrospp.private()`
 
 The app's own folder, which no other app can read.
+```lua
+print(phigrospp.private()) --> /data/user/0/sh.molly.phigrosplusplus/files
+phigrospp.write(phigrospp.private() .. "/token", token) -- for a secret
+```
+
+Returns `string`
 
 ### `phigrospp.find(transform, path)`
 
 A child by path, the error naming what's missing after a game update.
+```lua
+local canvas = phigrospp.find(go.transform, "ContentCanvas") -- an error naming what's missing if the game moved it
+```
 
-- `path` `string`: "A/B"
+| Parameter | Type | |
+|---|---|---|
+| `transform` | `Unity` |  |
+| `path` | `string` | "A/B" |
+
+Returns `Transform`
 
 ## Screens
 
@@ -211,37 +430,45 @@ Pages over the song list are made of copies of its own parts, so they look and m
 
 ### `ConfirmTile`
 
-- `icon?` `Unity`: a Sprite
-- `label` `string`
-- `colour?` `Colour`
-- `tap?` `fun()`
-- `on?` `fun(): boolean`: lit while it returns true
-- `note?` `fun(): string`
+| Field | Type | |
+|---|---|---|
+| `icon?` | `Unity` | a Sprite |
+| `label` | `string` |  |
+| `colour?` | `Colour` |  |
+| `tap?` | `fun()` |  |
+| `on?` | `fun(): boolean` | lit while it returns true |
+| `note?` | `fun(): string` |  |
 
 ### `ConfirmOptions`
 
-- `title` `string`
-- `message?` `string`
-- `yes?` `string|false`: false leaves only no
-- `no?` `string|false`: false leaves only yes
-- `danger?` `boolean`: makes yes red
-- `grid?` `{ cells: (string|ConfirmTile)[], columns: integer, height: number }`: aligned columns, one is centered
-- `input?` `string`: a text box's placeholder: its text is returned second
-- `progress?` `fun(): number, string`: a bar from 0 to 1 and its message, redrawn
+| Field | Type | |
+|---|---|---|
+| `title` | `string` |  |
+| `message?` | `string` |  |
+| `yes?` | `string\|false` | false leaves only no |
+| `no?` | `string\|false` | false leaves only yes |
+| `danger?` | `boolean` | makes yes red |
+| `grid?` | `{ cells: (string\|ConfirmTile)[], columns: integer, height: number }` | aligned columns, one is centered |
+| `input?` | `string` | a text box's placeholder: its text is returned second |
+| `progress?` | `fun(): number, string` | a bar from 0 to 1 and its message, redrawn |
 
 ### `ChooseTile`
 
-- `icon` `Icon`
-- `label` `string`
-- `colour?` `Colour`
-- `value` `any`
+| Field | Type | |
+|---|---|---|
+| `icon` | `Icon` |  |
+| `label` | `string` |  |
+| `colour?` | `Colour` |  |
+| `value` | `any` |  |
 
 ### `PageList`
 
-- `count` `integer`
-- `row` `fun(row: Unity, i: integer)`: sets a SongListItem
-- `selected?` `fun(row: Unity, i: integer)`: sets the middle one's songName, artist, level and levelText
-- `select?` `fun(i: integer)`: runs when it changes
+| Field | Type | |
+|---|---|---|
+| `count` | `integer` |  |
+| `row` | `fun(row: Unity, i: integer)` | sets a SongListItem |
+| `selected?` | `fun(row: Unity, i: integer)` | sets the middle one's songName, artist, level and levelText |
+| `select?` | `fun(i: integer)` | runs when it changes |
 
 ### `Page`
 
@@ -251,90 +478,266 @@ A page sliding over the song list.
 
 A copy of a song list part where it is: topbar, shadows, background (the list's dimming), info (record panel),
 cover, selected, up, down, back, play.
+```lua
+local page = phigrospp.ui.page()
+page:part("topbar")
+local cover = page:part("cover").transform
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `"topbar"\|"shadows"\|"background"\|"info"\|"cover"\|"selected"\|"up"\|"down"\|"back"\|"play"` |  |
+
+Returns `GameObject`
 
 ### `Page:back()`
 
 The back button closes the page.
+```lua
+local page = phigrospp.ui.page()
+page:back() -- the back arrow slides it out
+```
 
 ### `Page:play(fn)`
 
 The play button runs `fn`.
+```lua
+local play = page:play(function() toast("Play!") end) -- the copy of the play button
+play:SetActive(false)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `fn` | `fun()` |  |
+
+Returns `GameObject`
 
 ### `Page:list(options)`
 
 The song list's list.
+```lua
+page:list({
+  count = #replays,
+  row = function(row, i) row.songName.text, row.difficulty.text = replays[i].date, "" end,
+  selected = function(row, i) row.songName.text = replays[i].date end,
+  select = function(i) shown = replays[i] end,
+})
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `options` | `PageList` |  |
 
 ### `Page:close()`
 
 Slides back.
+```lua
+page:play(function()
+  page:close()
+  phigrospp.play(id, "IN")
+end)
+```
 
 ### `View`
 
 A screen of its own over the menus, like the rooms. The song list under it takes no touch meanwhile. Its pieces are
 placed in units from its bottom left.
 
-- `height` `number`: 1080
-- `width` `number`
-- `left` `number`: where the columns start
-- `top` `number`: the middle of the top bar
+| Field | Type | |
+|---|---|---|
+| `height` | `number` | 1080 |
+| `width` | `number` |  |
+| `left` | `number` | where the columns start |
+| `top` | `number` | the middle of the top bar |
 
 ### `View.show(screen)`
 
 Slides a panel in, another one's out.
+```lua
+local view = phigrospp.ui.view("my-mod")
+view.show("list")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `screen` | `string` |  |
 
 ### `View.hide()`
 
 Slides it out.
+```lua
+view.part("all", "", function(root) view.back(root, view.hide) end)
+```
 
 ### `View.shown()`
 
 The panel showing.
+```lua
+print(view.shown()) --> list
+```
+
+Returns `string?`
 
 ### `View.part(name, key, draw)`
 
 Draws a part again only when its key changed.
+```lua
+view.show("scores")
+view.part("all", #scores, function(root) -- drawn again only when #scores changes
+  view.text(root, { view.left, view.top }, 44, ("%d scores"):format(#scores))
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+| `key` | `any` |  |
+| `draw` | `fun(root: Unity)` |  |
 
 ### `View.text(parent, pos, size, text, colour?, alignment?, pivot?, box?)`
 
 A text from the middle of its left side.
+```lua
+local title = view.text(root, { view.left, view.top }, 44, "Scores")
+view.text(root, { view.width - view.left, view.top }, 30, "11.3288", ui.colours.dim, 5, { 1, 0.5 }) -- MiddleRight
+view.text(row, { 300, 66 }, 34, "A very long song name", ui.colours.white, 3, nil, 400) -- cut at 400 with ...
+local after = title.preferredWidth + 20 -- a UnityEngine.UI.Text
+```
 
-- `alignment?` `integer`: a TextAnchor, MiddleLeft when left out
-- `box?` `number`: a width: what goes past it is cut and ends with "..."
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `size` | `number` |  |
+| `text` | `string` |  |
+| `colour?` | `Colour` |  |
+| `alignment?` | `integer` | a TextAnchor, MiddleLeft when left out |
+| `pivot?` | `Vector` |  |
+| `box?` | `number` | a width: what goes past it is cut and ends with "..." |
+
+Returns `Text`
 
 ### `View.icon(parent, pos, size, icon, colour?)`
 
 One of `ui.icon`'s icons.
+```lua
+view.icon(root, { 60, 60 }, 48, "trophy", ui.colours.gold)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `size` | `number` |  |
+| `icon` | `Icon` |  |
+| `colour?` | `Colour` |  |
+
+Returns `Image`
 
 ### `View.plate(parent, pos, size, colour, fontSize, label, ink?)`
 
 A slanted bar with a centred text.
+```lua
+view.plate(row, { 300, 44 }, { 116, 34 }, ui.colours.IN, 22, "IN 15.8")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `colour` | `Colour` |  |
+| `fontSize` | `number` |  |
+| `label` | `string` |  |
+| `ink?` | `Colour` |  |
+
+Returns `LeanPolygon`
 
 ### `View.action(parent, pos, width, label, fn?, lit?)`
 
 A button, lit in a colour when given one. Without `fn` it's only a label.
+```lua
+view.action(root, { 1500, 120 }, 300, "Start", function() toast("Go") end, ui.colours.green)
+view.action(root, { 1500, 30 }, 300, "Waiting") -- only a label
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `width` | `number` |  |
+| `label` | `string` |  |
+| `fn?` | `fun()\|false` |  |
+| `lit?` | `Colour\|false` |  |
+
+Returns `LeanPolygon`
 
 ### `View.back(root, fn)`
 
 The back arrow.
+```lua
+view.part("all", "", function(root) view.back(root, view.hide) end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `root` | `Unity` |  |
+| `fn` | `fun()` |  |
 
 ### `View.tappable(shape, fn)`
 
 Makes anything a button.
+```lua
+local box = ui.rect(parent, "my-tap", { 0, 0 }, { 200, 80 }, { 0, 0, 0, 0 })
+view.tappable(box, function() toast("Tapped") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `shape` | `Unity` |  |
+| `fn` | `fun()` |  |
 
 ### `View.checkbox(parent, pos, label, checked, fn)`
 
 A checkbox ending at `pos`.
+```lua
+view.checkbox(root, { 1800, 120 }, "Spectators", allowed, function() allowed = not allowed end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `label` | `string` |  |
+| `checked` | `boolean` |  |
+| `fn` | `fun()` |  |
 
 ### `View.titles(root, titles, own, pick)`
 
 The top bar's titles for screens that go together: `pick(title)` runs when another one's is tapped.
+```lua
+local shown = "Rooms"
+view.titles(root, { "Rooms", "Friends" }, shown, function(title)
+  shown = title
+  draw()
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `root` | `Unity` |  |
+| `titles` | `string[]` |  |
+| `own` | `string` |  |
+| `pick` | `fun(title: string)` |  |
 
 ### `Panel`
 
 A screen sliding in over a canvas and its shade.
 
-- `transform` `Unity`: to fill
-- `close` `fun()`: slides it out, then `closed()` runs
+| Field | Type | |
+|---|---|---|
+| `transform` | `Unity` | to fill |
+| `close` | `fun()` | slides it out, then `closed()` runs |
 
 ### `ui.colours`
 
@@ -345,28 +748,93 @@ What they're drawn in, and a level's plate.
 ### `ui.icon(name)`
 
 A Lucide icon (lucide.dev) as a white Sprite tinted by its Image: one of the names listed, or another icon's svg.
+```lua
+local star = ui.icon("star")
+image.sprite, image.color = star, ui.colours.gold
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `Icon` |  |
+
+Returns `Sprite`
 
 ### `ui.clone(button, offset, fn)`
 
 A copy of a game button moved by an offset, running `fn` instead.
+```lua
+local copy = ui.clone(original, { -150, 0 }, function() toast("Mine") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `button` | `Unity` |  |
+| `offset` | `Vector` |  |
+| `fn` | `fun()` |  |
+
+Returns `GameObject`
 
 ### `ui.sideButton(play, slot, sprite, fn)`
 
 A copy of a play button `slot` slots left of it, showing a sprite.
+```lua
+local selector = CS.UnityEngine.Object.FindObjectOfType(CS.SongSelectorControl)
+local bot = ui.sideButton(selector.startButton, 2, ui.icon("eye"), function() toast("Autoplay") end)
+bot:SetActive(false) -- a GameObject
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `play` | `Unity` |  |
+| `slot` | `integer` |  |
+| `sprite` | `Unity` |  |
+| `fn` | `fun()` |  |
+
+Returns `GameObject`
 
 ### `ui.switch(label, lit, fn)`
 
 A switch like the song list's Mirror one, after it and those already there: lit while `lit` says so, `fn` runs on
 a tap.
+```lua
+local practice = setting("Practice", false)
+on("scene", function(name)
+  if name == "SongSelector" then ui.switch("Practice", practice, function() practice(not practice()) end) end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `label` | `string` |  |
+| `lit` | `fun(): boolean` |  |
+| `fn` | `fun()` |  |
 
 ### `ui.shortcut(icon, fn)`
 
 A tab left of the chapter screen's settings and of those already there, showing an icon: asked for at each
 "ChapterSelector" scene.
+```lua
+on("scene", function(name)
+  if name == "ChapterSelector" then ui.shortcut("users", open) end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `icon` | `Icon` |  |
+| `fn` | `fun()` |  |
 
 ### `ui.page()`
 
 Slides the song list out to the left and an empty page in.
+```lua
+local page = ui.page()
+page:part("topbar")
+page:part("background")
+page:back()
+```
+
+Returns `Page`
 
 ### `ui.confirm(options)`
 
@@ -375,9 +843,27 @@ The game's popup, from a button's function or a coroutine: waits for the choice 
 if ui.confirm({ title = "Delete replay", message = "...", yes = "Delete", danger = true }) then end
 ```
 
+| Parameter | Type | |
+|---|---|---|
+| `options` | `ConfirmOptions` |  |
+
+Returns `boolean` (yes)
+
+Returns `string?` (text)
+
 ### `ui.close(...)`
 
 Closes the open popup, its confirm returning what's given.
+```lua
+button("Ask", function()
+  after(5, function() ui.close(false) end) -- no answer in 5 seconds is a no
+  if ui.confirm({ title = "Still there?" }) then toast("Yes") end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `...` | `any` |  |
 
 ### `ui.choose(title, choices)`
 
@@ -387,101 +873,383 @@ backs out.
 local value = ui.choose("ggmolly#0042", { { icon = "eye", label = "Watch", colour = ui.colours.green, value = "watch" } })
 ```
 
+| Parameter | Type | |
+|---|---|---|
+| `title` | `string` |  |
+| `choices` | `ChooseTile[]` |  |
+
+Returns `any`
+
 ### `ui.bar(parent, name, pos, size, colour)`
 
 A bar slanted like the game's, from its top left corner.
+```lua
+local bar = ui.bar(parent, "my-bar", { 0, 96 }, { 600, 96 }, ui.colours.faint)
+view.text(bar.transform, { 40, 48 }, 34, "In the bar")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `colour` | `Colour` |  |
+
+Returns `LeanPolygon`
 
 ### `ui.cover(parent, name, pos, size, id, level?)`
 
 A song's illustration cut to fill such a bar, what's put in it is cut to its shape too. It's the level's own when
 the level has one. A few songs have one per
 level: given a level, it's that level's.
+```lua
+ui.cover(row, "my-cover", { 0, 96 }, { 170, 96 }, "Glaciaxion.SunsetRay.0", "IN")
+```
 
-- `id` `string`: the song's id
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `id` | `string` | the song's id |
+| `level?` | `Difficulty` |  |
+
+Returns `LeanPolygon`
 
 ### `ui.panel(canvas, name, closed?, shade?)`
 
 A screen sliding in over a canvas and its shade.
+```lua
+local canvas = ui.screen("my-mod", 50)
+local panel = ui.panel(canvas, "my-panel", function() print("gone") end)
+ui.rect(panel.transform, "my-box", { 100, 100 }, { 400, 300 }, ui.colours.dark)
+after(3, panel.close)
+```
 
-- `shade?` `number`: how dark it is (0.85), for a screen whose texts go over what's under
+| Parameter | Type | |
+|---|---|---|
+| `canvas` | `Unity` |  |
+| `name` | `string` |  |
+| `closed?` | `function` |  |
+| `shade?` | `number` | how dark it is (0.85), for a screen whose texts go over what's under |
+
+Returns `Panel`
+
+### `ui.place(parent, name, kind, pos, size, pivot?)`
+
+A component on a new object under `parent`, placed from its bottom left corner: what `ui.rect` and `ui.text` make
+theirs with.
+```lua
+local raw = ui.place(parent, "my-picture", CS.UnityEngine.UI.RawImage, { 0, 0 }, { 400, 400 })
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `kind` | `Unity` | a component's class |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `pivot?` | `Vector` | `{ 0, 0.5 }` when left out |
+
+Returns `Unity` (component)
+
+### `ui.rect(parent, name, pos, size, colour, pivot?)`
+
+A plain Image in a colour, placed like `ui.place`.
+```lua
+local box = ui.rect(parent, "my-box", { 100, 100 }, { 400, 300 }, ui.colours.dark)
+box.sprite = image("logo.png")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `colour` | `Colour` |  |
+| `pivot?` | `Vector` |  |
+
+Returns `Image` (image)
+
+### `ui.text(parent, name, font, pos, size, fontSize, alignment, pivot?)`
+
+A Text in white, placed like `ui.place`, its text overflowing its box. `alignment` is a TextAnchor.
+```lua
+local label = ui.text(parent, "my-label", font, { 40, 40 }, { 0, 0 }, 32, 3) -- MiddleLeft
+label.text = "Hello"
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `font` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `fontSize` | `number` |  |
+| `alignment` | `integer` |  |
+| `pivot?` | `Vector` |  |
+
+Returns `Text` (text)
 
 ### `ui.screen(name, order)`
 
 A canvas over everything in any scene, 1080 units high like the game's menus and `width` wide, whose buttons take
 taps.
+```lua
+local canvas, width = ui.screen("my-mod", 50)
+print(width) --> 1617.98 on a 3200x2136 screen
+ui.rect(canvas, "my-corner", { width - 120, 1080 - 120 }, { 100, 100 }, ui.colours.red)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+| `order` | `integer` |  |
+
+Returns `RectTransform` (canvas)
+
+Returns `number` (width)
 
 ### `ui.view(name)`
 
 A screen of its own over the menus.
+```lua
+local view = ui.view("my-mod")
+button("Open", function()
+  view.show("main")
+  view.part("all", "", function(root)
+    view.back(root, view.hide)
+    view.text(root, { view.left, view.top }, 44, "My mod")
+  end)
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `View`
 
 ### `ui.toasted(x, y)`
 
 Whether a point of the screen (pixels) is on a toast, for what reads the touches itself.
+```lua
+for _, touch in ipairs(touches()) do
+  if not ui.toasted(touch.x, touch.y) then press(touch) end
+end
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+Returns `boolean`
 
 ### `ui.avatar(parent, name, pos, size, key)`
 
 A player's avatar in a square, from the game's key of it.
+```lua
+ui.avatar(row, "my-avatar", { 40, 48 }, 64, appearance().avatar)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `number` |  |
+| `key` | `string` |  |
+
+Returns `Image`
 
 ### `ui.list(parent, name, pos, size, width?)`
 
 A list scrolling like the game's: bars `width` wide go in `list.rows` at `{ -y * slope, -y }`,
 `list.content.sizeDelta`'s y is their height. Without a width it's upright: what's put in rows scrolls straight
 up and down, with a thin bar on its right.
+```lua
+local list = ui.list(root, "my-list", { 200, 30 }, { 1200, 900 }, 1000)
+local slope = CS.SettingItemsManager.InverseSlope
+for i, name in ipairs(names) do
+  local y = (i - 1) * 108
+  view.plate(list.rows, { -y * slope, -y }, { list.width, 96 }, ui.colours.faint, 34, name)
+end
+list.content.sizeDelta = { 0, #names * 108 }
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `width?` | `number` |  |
+
+Returns `{ transform: Unity, content: Unity, rows: Unity, width: number? }`
 
 ### `ui.video(parent, name, pos, size, url, poster?, pivot?)`
 
 A RawImage looping a video of a url or a file without sound, showing `poster` (a Texture) until it plays.
+```lua
+ui.video(parent, "my-clip", { 0, 0 }, { 640, 360 }, "https://phigros.tools/catalog/clip.mp4")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `Vector` |  |
+| `url` | `string` |  |
+| `poster?` | `Unity` |  |
+| `pivot?` | `Vector` |  |
+
+Returns `RawImage`
 
 ### `ui.fit(rawImage, texture)`
 
 Shows a texture, the image shrinking to its shape.
+```lua
+local shown = ui.place(parent, "my-picture", CS.UnityEngine.UI.RawImage, { 0, 0 }, { 400, 400 })
+ui.fit(shown, phigrospp.texture(phigrospp.read(phigrospp.dir() .. "art.png")))
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `rawImage` | `Unity` |  |
+| `texture` | `Unity` |  |
 
 ### `ui.checkbox(parent, name, font, pos, size, label, checked, fn)`
 
 A checkbox.
+```lua
+ui.checkbox(parent, "my-check", font, { 600, 40 }, 32, "Mirror", mirrored, function() mirrored = not mirrored end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `font` | `Unity` |  |
+| `pos` | `Vector` |  |
+| `size` | `number` |  |
+| `label` | `string` |  |
+| `checked` | `boolean` |  |
+| `fn` | `fun()` |  |
 
 ## The device
 
 ### `phigrospp.texture(bytes)`
 
 A Texture2D of a png's or jpg's bytes.
+```lua
+local texture = phigrospp.texture(phigrospp.read(phigrospp.dir() .. "art.png"))
+print(texture.width, texture.height) --> 1024	512
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `bytes` | `string` |  |
+
+Returns `Texture2D`
 
 ### `phigrospp.share(text)`
 
 Android's share sheet for a text, the clipboard on iOS.
+```lua
+button("Share my RKS", function() phigrospp.share(("My RKS is %.2f"):format(rks())) end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `text` | `string` |  |
 
 ### `phigrospp.pick(...)`
 
 Android's file picker for mime types, from a button's function or a coroutine: waits and returns the file's bytes
 (32 MB at most) and name, nothing when the player backs out, nil and why when it can't be read.
+```lua
+button("Import a skin", function()
+  local data, name = phigrospp.pick("application/zip", "application/octet-stream")
+  if not data then return toast(name or "Nothing picked") end -- name is why it couldn't be read
+  print(name, #data) --> skin.zip	2306842
+end)
+```
 
-- `...` `string`: mime types
+| Parameter | Type | |
+|---|---|---|
+| `...` | `string` | mime types |
+
+Returns `string?` (data)
+
+Returns `string` (name)
 
 ### `phigrospp.feature(name)`
 
 Whether the device has an Android hardware feature, false on iOS.
+```lua
+print(phigrospp.feature("android.hardware.telephony")) --> false on a tablet
+```
 
-- `name` `string`: "android.hardware.telephony"
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` | "android.hardware.telephony" |
+
+Returns `boolean`
 
 ### `phigrospp.frameRate(hz?)`
 
 Asks Android to keep the screen at this rate when idle, none for the fastest.
+```lua
+phigrospp.frameRate(120)
+phigrospp.frameRate() -- the fastest the screen goes
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `hz?` | `number` |  |
 
 ### `phigrospp.refreshRate()`
 
 The screen's rate now (Hz).
+```lua
+print(phigrospp.refreshRate()) --> 60.000003814697
+```
+
+Returns `number`
 
 ### `phigrospp.thermal()`
 
 Android's thermal status, 0 (none) to 6.
+```lua
+if phigrospp.thermal() >= 3 then toast("The device is hot") end
+```
+
+Returns `integer`
 
 ### `phigrospp.targetFrameRate()`
 
 The frame rate Unity aims for (`Application.targetFrameRate` can't be read on iOS).
+```lua
+print(phigrospp.targetFrameRate()) --> 240
+```
+
+Returns `number`
 
 ### `phigrospp.system()`
 
 The system and its version, "Android 14" or "iOS 17.5".
+```lua
+print(phigrospp.system()) --> Android 15
+```
+
+Returns `string`
 
 ### `phigrospp.platform`
 
@@ -490,6 +1258,11 @@ The system and its version, "Android 14" or "iOS 17.5".
 ### `phigrospp.busy()`
 
 Seconds Phigros++ ran on the game's thread since it started.
+```lua
+print(("%.1f s"):format(phigrospp.busy())) --> 147.7 s
+```
+
+Returns `number`
 
 ### `phigrospp.spent`
 
@@ -500,69 +1273,207 @@ Seconds each mod's handlers and hooks took since load, by mod name.
 ### `phigrospp.hold(on, seconds, fn)`
 
 Runs `fn` once a finger stayed `seconds` where `on` says a point of the screen (pixels) is.
+```lua
+-- holding the pause button for half a second restarts the song
+phigrospp.hold(function(x, y) return playing() and phigrospp.pauseButton(x, y) end, 0.5, phigrospp.restart)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `on` | `fun(x: number, y: number): boolean` |  |
+| `seconds` | `number` |  |
+| `fn` | `fun()` |  |
 
 ## Network
 
 ### `phigrospp.fetch(method, url, body?, done, timeout?)`
 
 An HTTP request, `timeout` in seconds (30, 0 for none).
+```lua
+phigrospp.fetch("GET", "https://phigros.tools/api/releases", nil, function(status, body)
+  if status ~= 200 then return toast("Offline") end
+  print(phigrospp.json.decode(body).version) --> 0.3.0-beta.17
+end)
+```
 
-- returns `Unity`: the UnityWebRequest
+| Parameter | Type | |
+|---|---|---|
+| `method` | `string` |  |
+| `url` | `string` |  |
+| `body?` | `string` |  |
+| `done` | `fun(status: integer, body: string)` |  |
+| `timeout?` | `number` |  |
+
+Returns `UnityWebRequest`: the request, `:Abort()` cancels it
 
 ### `SocketHandlers`
 
-- `open?` `fun()`
-- `message?` `fun(text: string)`
-- `close?` `fun()`: it ended or never opened
+| Field | Type | |
+|---|---|---|
+| `open?` | `fun()` |  |
+| `message?` | `fun(text: string)` |  |
+| `close?` | `fun()` | it ended or never opened |
 
 ### `phigrospp.socket(url, handlers)`
 
 A WebSocket carrying texts.
+```lua
+local socket
+socket = phigrospp.socket("wss://example.com/live", {
+  open = function() socket.send("hello") end,
+  message = function(text) print(text) end,
+  close = function() print("closed") end,
+})
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `url` | `string` |  |
+| `handlers` | `SocketHandlers` |  |
+
+Returns `{ send: fun(text: string), close: fun() }`
 
 ### `phigrospp.channel(path, domain, heard, closed)`
 
 A socket of phigros.tools signed in with the player's key (`domain` goes before what's signed): `heard[t](message)`
 runs for each json object by its `t`, "welcome" first, `closed()` once it ended.
+```lua
+local channel = phigrospp.channel("/api/room", "phigros.tools rooms v1\0", {
+  welcome = function(message) print(message.t) end, --> welcome
+}, function() print("gone") end)
+channel.send({ t = "join", room = "ABCD" })
+```
 
-- `path` `string`: "/api/room"
+| Parameter | Type | |
+|---|---|---|
+| `path` | `string` | "/api/room" |
+| `domain` | `string` |  |
+| `heard` | `table<string, fun(message: table)>` |  |
+| `closed` | `function` |  |
+
+Returns `{ send: fun(message: table), close: fun() }`
 
 ## Replays
+
+### `phigrospp.replay.list(id, difficulty)`
+
+The replays of a chart on the device, in no particular order: each one's file and header (score, date...).
+```lua
+for _, replay in ipairs(phigrospp.replay.list("Glaciaxion.SunsetRay.0", "IN")) do
+  print(replay.path, replay.header.score)
+end
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `difficulty` | `Difficulty` |  |
+
+Returns `{ path: string, header: table }[]`
 
 ### `phigrospp.replay.bests(list)`
 
 Of a chart's replays, the best for each set of modifiers, by its bits.
+```lua
+local best = phigrospp.replay.bests(phigrospp.replay.list(id, "IN"))
+print(best[0] and best[0].header.score) -- the best without modifiers
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `list` | `table` |  |
+
+Returns `table`
 
 ### `phigrospp.replay.chunk(from)`
 
 The frames of the song being played after the first `from`, as a replay of their own, and how many there are now
 (nil, from when none is new): a play streams with it, Rooms sends one twice a second.
+```lua
+local sent = 0
+every(0.5, function()
+  local chunk, count = phigrospp.replay.chunk(sent)
+  if chunk then send(chunk) sent = count end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `from` | `integer` |  |
+
+Returns `string?` (chunk)
+
+Returns `integer` (count)
 
 ### `phigrospp.replay.follow(tag?)`
 
 Plays another player's stream in game as it comes, nil stops.
+```lua
+phigrospp.replay.follow("ggmolly#4141")
+on("leave", function() phigrospp.replay.follow(nil) end)
+```
 
-- `tag?` `string`: "name#0042"
+| Parameter | Type | |
+|---|---|---|
+| `tag?` | `string` | "name#0042" |
 
 ### `phigrospp.replay.feed(data?)`
 
 Gives what `follow` plays each `chunk()`: the first starts its chart, `feed()` with nothing says the stream is over.
+```lua
+phigrospp.replay.follow("ggmolly#4141")
+socket = phigrospp.socket(url, {
+  message = function(text) phigrospp.replay.feed(phigrospp.unbase64(text)) end,
+  close = function() phigrospp.replay.feed() end, -- the stream is over
+})
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `data?` | `string` |  |
 
 ### `phigrospp.replay.button(icon, fn)`
 
 One more button in the replay player's row, with one of `ui.icon`'s icons, running the function when tapped.
+```lua
+phigrospp.replay.button("skip-back", function()
+  phigrospp.jump(math.max(0, phigrospp.replay.state().frames[phigrospp.replay.state().cursor].t - 5))
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `icon` | `Icon` |  |
+| `fn` | `fun()` |  |
 
 ### `phigrospp.replay.marks()`
 
 The goods, bads and misses of the replay being watched, in order, `t` in seconds into the chart.
+```lua
+for _, mark in ipairs(phigrospp.replay.marks()) do
+  print(mark.t, mark.judgement) --> 42.5	miss
+end
+```
+
+Returns `{ t: number, judgement: Judgement }[]`
 
 ### `phigrospp.replay.state()`
 
 The replay being watched, nil when none is: `frames` (each one's `t` is its song time) and `cursor`, the frame
 it's at.
+```lua
+local state = phigrospp.replay.state()
+if state then print(state.frames[state.cursor].t) end --> 61.25
+```
+
+Returns `{ frames: { t: number }[], cursor: integer }?`
 
 ### `phigrospp.replay.takeover()`
 
 Stops watching: the song starts again for the player to play.
+```lua
+phigrospp.replay.button("play", phigrospp.replay.takeover) -- play on from where the replay is
+```
 
 ## Playing
 
@@ -570,66 +1481,103 @@ Stops watching: the song starts again for the player to play.
 
 A song's chart as it starts.
 
-- `id` `string`
-- `name` `string`
-- `difficulty` `Difficulty`
-- `level` `string`: "15"
-- `composer` `string`
-- `charter` `string`
-- `illustrator` `string`
-- `mirror` `boolean`
-- `notes` `integer`
+| Field | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `name` | `string` |  |
+| `difficulty` | `Difficulty` |  |
+| `level` | `string` | "15" |
+| `composer` | `string` |  |
+| `charter` | `string` |  |
+| `illustrator` | `string` |  |
+| `mirror` | `boolean` |  |
+| `notes` | `integer` |  |
 
 ### `Hit`
 
 A judged note.
 
-- `judgement` `Judgement`
-- `offset` `number?`: in ms, nil for a miss
-- `combo` `integer`
-- `note` `"tap"|"drag"|"hold"|"flick"`
-- `x` `number?`: screen pixels, nil while a replay is sought
-- `y` `number?`
+| Field | Type | |
+|---|---|---|
+| `judgement` | `Judgement` |  |
+| `offset` | `number?` | in ms, nil for a miss |
+| `combo` | `integer` |  |
+| `note` | `"tap"\|"drag"\|"hold"\|"flick"` |  |
+| `x` | `number?` | screen pixels, nil while a replay is sought |
+| `y` | `number?` |  |
 
 ### `Stats`
 
 The play so far.
 
-- `score` `integer`
-- `accuracy` `number`: over the notes judged so far
-- `combo` `integer`
-- `maxcombo` `integer`
-- `fc` `boolean`
-- `ap` `boolean`
-- `perfect` `integer`
-- `good` `integer`
-- `bad` `integer`
-- `miss` `integer`
-- `early` `integer`
-- `late` `integer`
+| Field | Type | |
+|---|---|---|
+| `score` | `integer` |  |
+| `accuracy` | `number` | over the notes judged so far |
+| `combo` | `integer` |  |
+| `maxcombo` | `integer` |  |
+| `fc` | `boolean` |  |
+| `ap` | `boolean` |  |
+| `perfect` | `integer` |  |
+| `good` | `integer` |  |
+| `bad` | `integer` |  |
+| `miss` | `integer` |  |
+| `early` | `integer` |  |
+| `late` | `integer` |  |
 
 ### `Touch`
 
-- `id` `integer`
-- `phase` `integer`
-- `x` `number`: screen pixels
-- `y` `number`
+| Field | Type | |
+|---|---|---|
+| `id` | `integer` |  |
+| `phase` | `integer` |  |
+| `x` | `number` | screen pixels |
+| `y` | `number` |  |
 
 ### `playing()`
 
 The chart being played, or nil.
+```lua
+local chart = playing()
+if chart then print(chart.name, chart.difficulty, chart.level) end --> Glaciaxion	IN	12
+```
+
+Returns `Chart?`
 
 ### `stats()`
 
 The play so far, nil outside of a song.
+```lua
+on("hit", function()
+  local s = stats()
+  print(s.combo, s.score, ("%.2f"):format(s.accuracy)) --> 412	874120	99.31
+end)
+```
+
+Returns `Stats?`
 
 ### `touches()`
 
 This frame's fingers, replayed ones while watching (none while paused).
+```lua
+on("update", function()
+  for _, touch in ipairs(touches()) do print(touch.id, touch.x, touch.y) end --> 0	1520	860
+end)
+```
+
+Returns `Touch[]`
 
 ### `replaying()`
 
 True while a replay plays.
+```lua
+on("hit", function(hit)
+  if replaying() then return end -- only the player's own plays
+  count(hit)
+end)
+```
+
+Returns `boolean`
 
 ### `phigrospp.jump(t, to?, from?)`
 
@@ -644,46 +1592,118 @@ phigrospp.jump(42.5, 60)
 phigrospp.jump(40.5, 60, 42.5)
 ```
 
+| Parameter | Type | |
+|---|---|---|
+| `t` | `number` |  |
+| `to?` | `number` |  |
+| `from?` | `number` |  |
+
 ### `phigrospp.restart()`
 
 Puts the song being played back at its start in place, every note unjudged and nothing scored, the music waiting
 like a fresh start.
+```lua
+button("Restart", phigrospp.restart)
+on("restart", function() print("again") end)
+```
 
 ### `phigrospp.pausing(allowed?)`
 
 Given false, the song being played can't be paused from its button nor started again until it's left, for a play
 others wait on. Returns whether it can.
+```lua
+on("song", function() phigrospp.pausing(false) end)
+print(phigrospp.pausing()) --> false
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `allowed?` | `boolean` |  |
+
+Returns `boolean`
 
 ### `phigrospp.speed(x?)`
 
 How fast the song being played runs until it's left: its music, whose pitch follows, and its notes. Returns it.
+```lua
+phigrospp.speed(0.75)
+print(phigrospp.speed()) --> 0.75
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `x?` | `number` |  |
+
+Returns `number`
 
 ### `phigrospp.pauseButton(x, y)`
 
 Whether a point of the screen (pixels) is on the pause button.
+```lua
+for _, touch in ipairs(touches()) do
+  if phigrospp.pauseButton(touch.x, touch.y) then print("on pause") end
+end
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+Returns `boolean`
 
 ### `phigrospp.counts(value?)`
 
 Whether the song being played counts, false for a replay. A play with modifiers counts: it's recorded, and saves
 nothing either. Given false, it doesn't: not recorded, its result shows without saving.
+```lua
+on("song", function() phigrospp.counts(false) end) -- a practice play saves nothing
+print(phigrospp.counts()) --> false
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `value?` | `false` |  |
+
+Returns `boolean`
 
 ### `Modifier`
 
-- `id` `string`: "HR"
-- `bit` `integer`
-- `name` `string`
-- `percent` `number`
-- `colour` `Colour`
-- `icon` `Icon`
+| Field | Type | |
+|---|---|---|
+| `id` | `string` | "HR" |
+| `bit` | `integer` |  |
+| `name` | `string` |  |
+| `percent` | `number` |  |
+| `colour` | `Colour` |  |
+| `icon` | `string` | its picture, an svg's paths: `<path d="M9 7 4 12l5 5..."/>` |
 
 ### `phigrospp.modifiers.play()`
 
 The modifiers of the song being played as their bits, 0 for none ([[Modifiers]]), and the seed Random shuffled its
 chart from.
+```lua
+local mods, seed = phigrospp.modifiers.play()
+print(mods, seed) --> 16	83612
+```
+
+Returns `integer` (mods)
+
+Returns `integer` (seed)
 
 ### `phigrospp.modifiers.pick(mask?)`
 
 The ones the player picked for the next song, sets them when given.
+```lua
+print(phigrospp.modifiers.pick()) --> 0
+phigrospp.modifiers.pick(16 | 8) -- HR and HD for the next song
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `mask?` | `integer` |  |
+
+Returns `integer`
 
 ### `phigrospp.modifiers.list`
 
@@ -694,76 +1714,189 @@ Every modifier.
 ### `phigrospp.modifiers.total(score, mods)`
 
 The score a play counts for with its modifiers.
+```lua
+print(phigrospp.modifiers.total(1000000, 16)) --> 1060000
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `score` | `integer` |  |
+| `mods` | `integer` |  |
+
+Returns `integer`
 
 ### `phigrospp.modifiers.fits(id, difficulty)`
 
 Whether a chart plays with modifiers: one with effects of its own doesn't.
+```lua
+print(phigrospp.modifiers.fits("Glaciaxion.SunsetRay.0", "IN")) --> true
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `difficulty` | `Difficulty` |  |
+
+Returns `boolean`
 
 ### `phigrospp.modifiers.strip(parent, mods, pos, width)`
 
 Their plates in a row under parent, each `width` wide.
+```lua
+phigrospp.modifiers.strip(row, 16 | 8, { 20, 30 }, 48)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `mods` | `integer` |  |
+| `pos` | `Vector` |  |
+| `width` | `number` |  |
 
 ## Songs and the player
 
 ### `Song`
 
-- `id` `string`
-- `name` `string`
-- `composer` `string`
-- `illustrator` `string`
-- `charts` `table<Difficulty, { constant: number, charter: string, cover: boolean }>`: cover: the level has its own illustration
-- `cover` `Difficulty?`: the level whose illustration stands for the song, when each level has its own
+| Field | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `name` | `string` |  |
+| `composer` | `string` |  |
+| `illustrator` | `string` |  |
+| `charts` | `table<Difficulty, { constant: number, charter: string, cover: boolean }>` | cover: the level has its own illustration |
+| `cover` | `Difficulty?` | the level whose illustration stands for the song, when each level has its own |
 
 ### `Record`
 
-- `id` `string`
-- `difficulty` `Difficulty`
-- `score` `integer`
-- `accuracy` `number`
-- `fc` `boolean`
+| Field | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `difficulty` | `Difficulty` |  |
+| `score` | `integer` |  |
+| `accuracy` | `number` |  |
+| `fc` | `boolean` |  |
 
 ### `songs()`
 
 Every song of the game.
+```lua
+print(#songs()) --> 329
+for _, s in ipairs(songs()) do
+  if s.charts.AT then print(s.name, s.charts.AT.constant) end
+end
+```
+
+Returns `Song[]`
 
 ### `song(id)`
 
 A song of the game, nil for none.
+```lua
+local s = song("Glaciaxion.SunsetRay.0")
+print(s.name, s.composer, s.charts.IN.constant) --> Glaciaxion	SunsetRay	12.6
+```
 
-- `id` `string`: "Glaciaxion.SunsetRay.0"
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` | "Glaciaxion.SunsetRay.0" |
+
+Returns `Song?`
 
 ### `phigrospp.unlocked(id, difficulty)`
 
 Whether the player can play a chart of the game: they have it unlocked.
+```lua
+print(phigrospp.unlocked("Glaciaxion.SunsetRay.0", "IN")) --> true
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `difficulty` | `Difficulty` |  |
+
+Returns `boolean`
 
 ### `phigrospp.play(id, difficulty, mods?, seed?)`
 
 Starts a chart of the game from any screen as its song list does, with these modifiers (none when left out) instead
 of the player's picks.
+```lua
+button("Play a random IN", function()
+  local list = songs()
+  local s = list[math.random(#list)]
+  if phigrospp.unlocked(s.id, "IN") then phigrospp.play(s.id, "IN") end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `difficulty` | `Difficulty` |  |
+| `mods?` | `integer` |  |
+| `seed?` | `integer` |  |
 
 ### `rks()`
 
 The player's RKS, 0 until the game computes it.
+```lua
+print(rks()) --> 11.32875919342
+```
+
+Returns `number`
 
 ### `language()`
 
 "english"...
+```lua
+print(language()) --> english
+```
+
+Returns `string`
 
 ### `phigrospp.tag()`
 
 The player's "name#0042" on phigros.tools, nil without a profile.
+```lua
+print(phigrospp.tag()) --> ggmolly#4141
+```
+
+Returns `string?`
 
 ### `records()`
 
 Every chart the player has a record on, read from the save.
+```lua
+local r = records()[1]
+print(r.id, r.difficulty, r.score, r.accuracy, r.fc) --> Glaciaxion.SunsetRay.0	EZ	1000000	100.0	true
+```
+
+Returns `Record[]`
 
 ### `appearance()`
 
 The avatar and background the player picked, "" for the game's.
+```lua
+local look = appearance()
+print(look.avatar, look.background) -->  	ClassMemories.AntistarfeatCtymax.0
+```
+
+Returns `{ avatar: string, background: string }`
 
 ### `grade(score, fc)`
 
 The game's letter for a score: "φ", "V", "S"... "F".
+```lua
+print(grade(996761, true))   --> V
+print(grade(935000, false))  --> S
+print(grade(1000000, true))  --> φ
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `score` | `integer` |  |
+| `fc` | `boolean` |  |
+
+Returns `string`
 
 ## Cosmetics
 
@@ -774,19 +1907,64 @@ Cosmetics take files next to the mod's file. They change how the chart looks, ne
 
 A chapter of new songs ([[Custom charts]]): `{ code =, title =, cover =, songs = {...} }`, or one described by a
 manifest at a url, signed by the key: `{ url =, key = }`.
+```lua
+chapter{
+  code = "MyPack", title = "My pack", cover = "cover.jpg",
+  songs = {
+    { folder = "song", title = "Song", artist = "Composer", illustrator = "Cover artist",
+      levels = { IN = { difficulty = 13.8, charter = "Me" } } },
+  },
+}
+chapter{ url = "https://example.com/mypack/index.json", key = "<hex ed25519 public key>" }
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `def` | `table` |  |
 
 ### `hitsound(kind, file)`
 
 Any sound Android plays, for tap (also holds), drag or flick.
+```lua
+hitsound("tap", "tap.ogg")
+hitsound("flick", "flick.wav")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `kind` | `"tap"\|"drag"\|"flick"` |  |
+| `file` | `string` |  |
 
 ### `skin.note(kind, source)`
 
 A note's picture, scaled to fit inside the game's note (a hold's body is as wide and stretched over the hold), or
 the Sprite itself, made from the game's. `tap_multi`... is for notes hit together.
+```lua
+skin.note("tap", "tap.png")
+skin.note("tap_multi", "tap-gold.png")
+skin.note("drag", function(game) return image("drag.png") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `kind` | `"tap"\|"drag"\|"flick"\|"hold_head"\|"hold"\|"hold_tail"\|"tap_multi"\|"drag_multi"\|"flick_multi"\|"hold_head_multi"\|"hold_multi"\|"hold_tail_multi"` |  |
+| `source` | `string\|fun(game: Unity): Unity` |  |
 
 ### `skin.stretch(texture, y, height, rows)`
 
 A texture of `rows` rows from the `height` rows over row `y` of another, for a hold's body as high as the game's.
+```lua
+local body = skin.stretch(phigrospp.texture(phigrospp.read(phigrospp.dir() .. "hold.png")), 40, 8, 512)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `texture` | `Unity` |  |
+| `y` | `integer` |  |
+| `height` | `integer` |  |
+| `rows` | `integer` |  |
+
+Returns `Texture2D`
 
 ### `skin.effect(file, options)`
 
@@ -796,87 +1974,293 @@ game's sparks.
 skin.effect("hit.png", { columns = 8, rows = 4, seconds = 0.5, scale = 1, perfect = "#ffec9f", good = "#b4e1ff", sparks = false })
 ```
 
+| Parameter | Type | |
+|---|---|---|
+| `file` | `string` |  |
+| `options` | `{ columns: integer, rows: integer, seconds: number, scale?: number, perfect?: string, good?: string, sparks?: boolean }` |  |
+
 ### `skin.line(colours)`
 
 Judge line colours, the chart keeps its alpha.
+```lua
+skin.line({ ap = "#ffd27f", fc = "#7fd4ff", normal = "#ffffff" })
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `colours` | `{ ap?: string, fc?: string, normal?: string }` |  |
 
 ## Helpers
 
 ### `il2cpp.find(pattern)`
 
 Sorted class names matching a Lua pattern.
+```lua
+print(table.concat(il2cpp.find("^Score"), ", ")) --> ScoreControl
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `pattern` | `string` |  |
+
+Returns `string[]`
 
 ### `il2cpp.describe(class)`
 
 Every field and method of a class and its parents, for `print`.
+```lua
+print(il2cpp.describe(CS.ScoreControl))
+--> ScoreControl
+-->   UnityEngine.GameObject perfectJudge @0x20
+-->   UnityEngine.GameObject goodJudge @0x28
+-->   ...
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `class` | `Unity` |  |
+
+Returns `string`
 
 ### `il2cpp.class(name)`
 
 A class whose name isn't a Lua identifier (`List`1`).
+```lua
+local List = il2cpp.class("System.Collections.Generic.List`1")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `Class`
 
 ### `il2cpp.classof(obj)`
 
 An object's class.
+```lua
+print(il2cpp.classof(CS.UnityEngine.GameObject("x"))) --> class UnityEngine.GameObject
+local copy = il2cpp.classof(list)() -- a new object of the same class
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `obj` | `Unity` |  |
+
+Returns `Class`
 
 ### `il2cpp.is(obj, class)`
 
 Whether an object is of a class or one deriving from it.
+```lua
+if il2cpp.is(loader, CS.AddressableImageLoader) then loader.Code = id end
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `obj` | `Unity` |  |
+| `class` | `Unity` |  |
+
+Returns `boolean`
 
 ### `il2cpp.alive(obj)`
 
 False for nil and for destroyed Unity objects.
+```lua
+on("update", function()
+  if not il2cpp.alive(label) then return end -- its scene is gone
+  label.text = tostring(stats().combo)
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `obj` | `Unity?` |  |
+
+Returns `boolean`
 
 ### `il2cpp.typeof(class)`
 
 A `System.Type`.
+```lua
+local images = go:GetComponentsInChildren(il2cpp.typeof(CS.UnityEngine.UI.Image), true)
+print(images.Length)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `class` | `Unity` |  |
+
+Returns `System.Type`
 
 ### `il2cpp.string(s)`
 
 A `System.String` object.
+```lua
+local s = il2cpp.string("hello") -- for a method taking an object, where a Lua string wouldn't do
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `System.String`
 
 ### `il2cpp.bytes(s)`
 
 A `byte[]` of a Lua string.
+```lua
+local array = il2cpp.bytes("hi!")
+print(array.Length) --> 3
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `byte[]`
 
 ### `il2cpp.unbytes(array)`
 
 A Lua string of a `byte[]`.
+```lua
+print(il2cpp.unbytes(CS.System.Text.Encoding.UTF8:GetBytes("hi!"))) --> hi!
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `array` | `Unity` |  |
+
+Returns `string`
 
 ### `il2cpp.gc(on)`
 
 Stops the game's garbage collector, or starts it again with a collection (the core stops it during songs).
+```lua
+il2cpp.gc(false) -- no hitch while this runs
+build()
+il2cpp.gc(true)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `on` | `boolean` |  |
 
 ### `phigrospp.hex(s)`
 
 Bytes as lowercase hex.
+```lua
+print(phigrospp.hex("hi!")) --> 686921
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`
 
 ### `phigrospp.unhex(s)`
 
 Hex as bytes.
+```lua
+print(phigrospp.unhex("686921")) --> hi!
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`
 
 ### `phigrospp.base64(s)`
 
 Bytes as base64.
+```lua
+print(phigrospp.base64("hi!")) --> aGkh
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`
 
 ### `phigrospp.unbase64(s)`
 
 Base64 as bytes.
+```lua
+print(phigrospp.unbase64("aGkh")) --> hi!
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`
 
 ### `phigrospp.crypto.verify(pub, msg, sig)`
 
 Whether an Ed25519 signature is the key's (raw bytes).
+```lua
+local ok = phigrospp.crypto.verify(phigrospp.unhex(KEY), data, phigrospp.read(path .. ".sig"))
+if not ok then return toast("Not signed by its author") end
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `pub` | `string` |  |
+| `msg` | `string` |  |
+| `sig` | `string` |  |
+
+Returns `boolean`
 
 ### `phigrospp.phc(data)`
 
 The chart json of a `.phc` file.
+```lua
+local chart = phigrospp.json.decode(phigrospp.phc(phigrospp.read(phigrospp.dir() .. "IN.phc")))
+print(#chart.judgeLineList)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `data` | `string` |  |
+
+Returns `string`
 
 ### `phigrospp.unzip(data)`
 
 The files of a zip, an error for the player when a path leaves the folder or it unpacks to too much.
+```lua
+local files = phigrospp.unzip(data)
+for path, bytes in pairs(files) do print(path, #bytes) end --> skin/tap.png	20431
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `data` | `string` |  |
+
+Returns `table<string, string>`
 
 ### `phigrospp.decode(path)`
 
 Decodes audio on a thread: `job:poll()` gives nothing until a `float[]`, channels and rate.
+```lua
+local job = phigrospp.decode(phigrospp.dir() .. "tap.ogg")
+local stop
+stop = every(0.1, function()
+  local samples, channels, rate = job:poll()
+  if not samples then return end
+  print(samples.Length, channels, rate) --> 22050	2	44100
+  stop()
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `path` | `string` |  |
+
+Returns `{ poll: fun(self): (Unity?, integer, integer) }`
 
 ### `phigrospp.version`
 
