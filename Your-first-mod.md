@@ -1,39 +1,58 @@
 # Your first mod
 
-A mod is a Lua file in the `mods` folder of Phigros++, on the device:
+A mod is Lua code that Phigros++ runs inside the game. You need [Node.js](https://nodejs.org) and, for Android,
+[adb](https://developer.android.com/tools/adb) with the device plugged in. Get the mod script:
 
 ```
-Android/data/sh.molly.phigrosplusplus/files/phigros++/mods/
+curl -O https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/main/scripts/mod.mjs
+node mod.mjs new hello
 ```
 
-Make a file called `hello.lua` with this in it:
+`hello/` is a mod, ready to become a GitHub repository ([[Publishing a mod]]). Its `init.lua`:
 
 ```lua
-print("hello from my first mod")
-toast("Hello!")
+local loud = setting("Say hello", true, "hello")
+
+on("song", function(chart)
+  if loud() then toast("Good luck on " .. chart.name) end
+end)
 ```
 
-Copy it to the device with adb:
+Send it to the device, then again each time you save a file, and follow the log in another terminal:
 
 ```
-adb push hello.lua /sdcard/Android/data/sh.molly.phigrosplusplus/files/phigros++/mods/
+node mod.mjs push hello --watch
+node mod.mjs logs
 ```
 
-Phigros++ sees a new or changed file within a second and reloads every mod, without restarting the game. The toast
-shows "Hello!", and the line you printed is in the log:
+Phigros++ sees a new or changed file within a second and reloads every mod, without restarting the game. Start a
+song and the toast says good luck. What a mod prints is in the log. If your mod has an error, the log names the file
+and the line, and the other mods keep running: fix it, save, and it reloads.
+
+## Your editor
+
+`new` set up `hello/` for [lua-language-server](https://luals.github.io), which VS Code's "Lua" extension and most
+editors use: it completes the whole API, shows what each function does, and warns about a misspelled field or a
+missing argument. `node mod.mjs types` brings the latest API into a mod made before.
+
+## Trying things in the game
+
+`eval` runs Lua in the game as it is, without reloading anything, and prints what it gives back:
 
 ```
-adb logcat -s phigros++
+node mod.mjs eval 'il2cpp.find("Score")'
+node mod.mjs eval 'il2cpp.describe(CS.ScoreControl)'
+node mod.mjs eval 'stats()'
 ```
-
-If your mod has an error, the log tells you the file and the line, and the other mods keep running. Fix it, push it
-again, and it reloads.
 
 ## Bigger mods
 
-A mod can also be a folder with an `init.lua` inside (`mods/hello/init.lua`), so its pictures and sounds sit next to
-it, and `require("util")` runs the `util.lua` next to it. Mods load in name order, and one mod can use another with
-`require("other")`.
+A mod is a folder with an `init.lua` inside, so its pictures and sounds sit next to it, and `require("util")` runs the
+`util.lua` next to it. A single `hello.lua` is a mod too (`node mod.mjs push hello.lua`). Mods load in name order,
+and one mod can use another with `require("other")`.
+
+On iOS, copy the folder to `phigros++/mods/` from the Files app (On My iPhone, Phigros++): the game reloads the same
+way and writes its log to `phigros++/log.txt`.
 
 ## Next
 

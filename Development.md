@@ -10,6 +10,7 @@
 | `make reset` | Removes what `push` and `push-core` put there, and any downloaded bundle |
 | `make verify RELEASE=<folder>` | Checks that a release's APKs are the ones these sources build |
 | `make release` | Signs the bundle for a GitHub release (see Updates) |
+| `make api` | Writes the wiki's Mod API page from `api.lua`, where the API is documented for editors too |
 | `make logs` | Follows `adb logcat -s phigros++` |
 | `make start` / `stop` / `restart` | Controls the game |
 | `make ios` | Builds `build/phigrospp.ios`, what patches the iOS game (see below) |

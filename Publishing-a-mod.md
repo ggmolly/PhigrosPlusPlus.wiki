@@ -23,43 +23,22 @@ local util = require("util")          -- util.lua of your mod's own folder, befo
 local dir = phigrospp.dir()           -- your mod's folder, for anything else
 ```
 
-Write it as `mods/<name>/init.lua` on your device ([[Your first mod]]): it runs the same once installed.
+Write it with `node mod.mjs push --watch` ([[Your first mod]]): it runs the same once installed.
 
 ## Signing
 
 ```
-node sign-mod.mjs --keygen
-MOD_KEY=<seed> node sign-mod.mjs <owner>/<repo> <tag> mod.zip
+node mod.mjs keygen
+MOD_KEY=<seed> node mod.mjs sign <owner>/<repo> <tag> mod.zip
 ```
 
-[`scripts/sign-mod.mjs`](https://github.com/ggmolly/PhigrosPlusPlus/blob/main/scripts/sign-mod.mjs) only needs node.
-`--keygen` prints a new Ed25519 key: keep the seed secret, the public half is what players' games check. Signing writes
-`mod.zip.sig`: your public key, then the signature of the repository, the tag and the asset's SHA-512, so it's only
-good for this release of this mod.
+[`mod.mjs`](https://github.com/ggmolly/PhigrosPlusPlus/blob/main/scripts/mod.mjs) ([[Your first mod]]) only needs
+node. `keygen` prints a new Ed25519 key: keep the seed secret, the public half is what players' games check. Signing
+writes `mod.zip.sig`: your public key, then the signature of the repository, the tag and the asset's SHA-512, so it's
+only good for this release of this mod.
 
-A workflow that releases a signed zip of the repository when a tag is pushed, with the seed in the repository's
-`MOD_KEY` secret:
-
-```yaml
-on:
-  push:
-    tags: ["*"]
-permissions:
-  contents: write
-jobs:
-  release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: zip -r mod.zip . -x '.git*' README.md
-      - run: curl -fsSLO https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/main/scripts/sign-mod.mjs
-      - run: node sign-mod.mjs "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" mod.zip
-        env:
-          MOD_KEY: ${{ secrets.MOD_KEY }}
-      - run: gh release create "$GITHUB_REF_NAME" mod.zip mod.zip.sig --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-```
+A mod made with `node mod.mjs new` has the workflow that releases it: put the seed in the repository's `MOD_KEY`
+secret, and each tag pushed becomes a signed release of the repository's files, without its dot files and README.
 
 ## The catalog
 
@@ -72,7 +51,8 @@ key once and a line per mod, in lowercase:
 ```
 
 Once it's merged, phigros.tools follows the repository: a new release shows in the game and on
-[phigros.tools/mods](https://phigros.tools/mods) within a quarter of an hour, with no other pull request. A release
+[phigros.tools/mods](https://phigros.tools/mods) within a quarter of an hour, with no other pull request, or at once
+after `curl -X POST https://phigros.tools/api/catalog` (the workflow of `node mod.mjs new` runs it). A release
 that isn't signed by your key is never listed, and the game refuses it too.
 
 | Shown | Comes from |
