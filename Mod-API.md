@@ -104,13 +104,16 @@ local value = ui.choose("ggmolly#0042", {        -- a popup of tiles to pick one
   { icon = "eye", label = "Watch", colour = ui.colours.green, value = "watch" } }) -- value of the one tapped, nothing
                                                  -- when the player backs out
 ui.bar(parent, name, { x, y }, { w, h }, colour) -- a bar slanted like the game's, from its top left corner
+ui.cover(parent, name, { x, y }, { w, h }, id)   -- a song's illustration cut to fill such a bar, what's put in it
+                                                 -- is cut to its shape too
 local panel = ui.panel(canvas, name, closed)     -- a screen sliding in over a canvas and its shade: panel.transform
                                                  -- to fill, panel.close() slides it out, then closed() runs
 local canvas, width = ui.screen(name, order)     -- a canvas over everything in any scene, 1080 units high like the
                                                  -- game's menus and `width` wide, whose buttons take taps
 local view = ui.view("my-mod")                   -- a screen of its own over the menus, like the rooms: view.show(
                                                  -- "list") slides a panel in (another one's out), view.hide() out,
-                                                 -- view.shown() names the one showing. view.part(name, key, draw)
+                                                 -- view.shown() names the one showing. the song list under it
+                                                 -- takes no touch meanwhile. view.part(name, key, draw)
                                                  -- draws a part of it again only when its key changed, placed in
                                                  -- units from its bottom left: view.height (1080), view.width
 view.text(parent, { x, y }, 40, "Text", colour)  -- its pieces: a text, view.icon(parent, pos, size, "crown", colour),
@@ -123,7 +126,8 @@ view.text(parent, { x, y }, 40, "Text", colour)  -- its pieces: a text, view.ico
                                                  -- view.titles(root, { "Rooms", "Friends" }, "Rooms", pick) the top
                                                  -- bar's titles for screens that go together: pick(title) runs
                                                  -- when another one's is tapped
-ui.colours                                       -- what they're drawn in: white, dim, faint, dark, gold, green, red
+ui.colours                                       -- what they're drawn in: white, dim, faint, dark, gold, green, red,
+                                                 -- and EZ, HD, IN, AT for a level's plate
 ui.toasted(x, y)                                 -- whether a point of the screen (pixels) is on a toast, for what
                                                  -- reads the touches itself
 ui.avatar(parent, name, pos, size, key)          -- a player's avatar in a square, from the game's key of it
