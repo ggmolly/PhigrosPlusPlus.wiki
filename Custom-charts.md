@@ -26,12 +26,14 @@ chapter{
 }
 ```
 
-- The title, the artist, the illustrator, and every level's difficulty and charter are required: a song without them
-  is an error. So is a key the chapter doesn't take, a typo is reported at load instead of ignored.
+- The title, the artist, the illustrator, and every level's difficulty (except SP's) and charter are required: a song
+  without them is an error. So is a key the chapter doesn't take, a typo is reported at load instead of ignored.
 - `folder` gives a song's files their usual names: `music.webm`, `cover.jpg`, `blur.jpg` and `<LEVEL>.phc`. Without
   it, or to use another name, give `music`, `cover`, `blur` and each level's `chart` as paths. Without a folder `blur`
   is optional, the cover is used instead.
 - A song has any of EZ, HD, IN and AT: an AT-only song shows a single AT level.
+- SP is for April Fools charts like the game's own: it needs no difficulty and shows "?" as its level
+  (`SP = { charter = "Me" }`). Give it as the song's only level, as the game did.
 - Charts are `.phc` files, the lossless format the chart-codec repo encodes from the game's chart json
   (`formatVersion` 1 or 3). Phigros++ decodes them in memory when a level starts.
 - Music is anything Android plays. phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
