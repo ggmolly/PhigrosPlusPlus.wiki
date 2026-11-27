@@ -1,6 +1,6 @@
 # Updates
 
-The bundle (`scripts/bundle.sh`) is a `phigros++ <native> <version> <platform>:<game>...` line followed by every core file in load
+The bundle (`scripts/bundle.sh`) is a `phigros++ <native> <version> <platform>:<game>... hooks:<version>` line followed by every core file in load
 order, `words.txt` and `mods/`, read by `phigrospp/bundle.c`:
 
 | File | |
@@ -8,6 +8,7 @@ order, `words.txt` and `mods/`, read by `phigrospp/bundle.c`:
 | `phigrospp/VERSION` | The Phigros++ version, of the bundle and of the release |
 | `phigrospp/NATIVE` | Bumped when the C changes anything the Lua sees: a bundle runs only on the native code it lists |
 | `phigrospp/GAMES` | The game versions the Lua works on, one `android:4.0.1.2` or `ios:4.0.3` per line, each platform's newest last: a bundle runs only on a game it lists for its platform |
+| `phigrospp/HOOKS` | The oldest release whose iOS patch hooks every method this one does: a release hooking a method no older patch can is that release itself (`make release` checks it against that release's `phigrospp.ios`) |
 | `phigrospp/release.pub` | The release key every build trusts |
 
 The charts key is a separate one: it signs the official custom charts and nothing else, and it lives in
@@ -40,6 +41,11 @@ the release before it's published. `scripts/release.sh --keygen` makes a new key
 A release also carries `phigrospp.ios`, what [phigros.tools](https://phigros.tools/phigrospp?device=ios) patches the
 iOS game's IPA with ([[Development]]), signed like the bundle. phigros.tools keeps the latest release's, and the page
 checks the release key's signature before patching with it.
+
+On iOS, a game can only hook the methods its patch made room for (the names in the sources when it was patched). The
+version line ends with `hooks:<version>`, from `phigrospp/HOOKS`: a game patched with an older release is sent to
+patch the game again on phigros.tools instead of downloading the bundle. One that downloads it anyway (its updater
+predates this) steps back to its built-in bundle before anything hooks (`ios.lua`).
 
 `keystore.jks` signs the APKs, so players update the app in place keeping their data. Keep it safe and out of the repo:
 whoever has it can make an app that installs over every player's game, and without it every player must uninstall.
