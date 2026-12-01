@@ -35,6 +35,11 @@ the save if it's uploaded, and what waits in the outbox), the recovery phrase, a
 
 The profile is kept in `phigros++/profile.lua`.
 
+A save syncs with one profile only, kept in `phigros++/save-owner`: the profile that signed up or first signed in with
+it, or loaded its own into it. Signing out keeps it and drops what waited to be sent. Another profile signing in must
+bring its own save over, or it's signed out again, and a device holding a profile's save can't sign up a new one. A
+replay counts for the player who sent it first: the server refuses the same play signed by another key.
+
 Requests go through the game's `UnityWebRequest` (`phigrospp/lua/net.lua`). This Unity has no `SetRequestHeader`, so
 a signed request is its body behind the public key, an Ed25519 signature of `<METHOD> <path>\n<time><body>` and the
 time in ms, which the server checks in `web/server/auth.ts`.
