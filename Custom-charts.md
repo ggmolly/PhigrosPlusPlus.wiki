@@ -39,6 +39,9 @@ chapter{
 - Music is anything Android plays. phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
 - `code` must be unique: it's in the save keys Phigros++ keeps out of the save (`NowSong<code>`), so pick a name and not
   a word. Song ids are `<code>_<title>_<artist>`.
+- `songs` may be empty: the card still shows on the chapter screen. Tapping it then runs the chapter's `empty`, a
+  function run in a coroutine (so it can open a dialog), instead of opening an empty song list. The PhiZone chapter
+  opens its browser this way ([[PhiZone]]).
 - A priced song is bought with the game's own Unlock button. The data spent is the one thing a custom chapter
   changes in the save; Phigros++ keeps that the song was bought, since the game only knows its own songs' keys.
 

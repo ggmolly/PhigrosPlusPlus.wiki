@@ -138,7 +138,7 @@ local other = setting("Other thing", false, "My mod")           -- or in a tab o
 local size = setting("Size", 1.0, { 0.5, 2 })                   -- a slider, whole numbers when the default is one
 local offset = setting("Offset", 0, { -100, 100, step = 5, unit = "ms", hint = "*Shown under it" })
                                                                 -- with a step: - and + buttons, the value on the right
-local style = setting("Style", "osu", { "osu", "classic" })     -- a choice, tapping it picks the next one
+local style = setting("Style", "osu", { "osu", "classic" })     -- a choice, picked in a dropdown
 if enabled() then end
 enabled(false)
 ```
@@ -207,9 +207,9 @@ progress(function() return 0.25, { left = "song.zip", right = "10 / 40 MB" } end
 ### `row(height, draw, tab?, shown?)`
 
 An empty row `height` high that `draw` fills each time the settings are built, for a preview: `area` is its
-RectTransform, as wide as the tab's rows.
+RectTransform, as wide as the tab's rows, `font` the game's.
 ```lua
-row(190, function(area)
+row(190, function(area, font)
   phigrospp.ui.cover(area, "my-preview", { 40, 170 }, { 300, 150 }, "Glaciaxion.SunsetRay.0")
 end, "My mod")
 ```
@@ -217,7 +217,7 @@ end, "My mod")
 | Parameter | Type | |
 |---|---|---|
 | `height` | `number` |  |
-| `draw` | `fun(area: Unity)` |  |
+| `draw` | `fun(area: Unity, font: Unity)` |  |
 | `tab?` | `string` |  |
 | `shown?` | `fun(): boolean` |  |
 
@@ -1177,6 +1177,24 @@ ui.fit(shown, phigrospp.texture(phigrospp.read(phigrospp.dir() .. "art.png")))
 | `rawImage` | `Unity` |  |
 | `texture` | `Unity` |  |
 
+### `ui.spinner(parent, name, pos, size, colour?)`
+
+A loading circle turning around its middle at `pos` until it's destroyed, white unless given a colour.
+```lua
+local spinner = ui.spinner(parent, "my-spinner", { 600, 40 }, 48)
+phigrospp.fetch("GET", url, nil, function() UE.Object.Destroy(spinner.gameObject) end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+| `pos` | `Vector` |  |
+| `size` | `number` |  |
+| `colour?` | `Colour` |  |
+
+Returns `Image`
+
 ### `ui.checkbox(parent, name, font, pos, size, label, checked, fn)`
 
 A checkbox.
@@ -2030,6 +2048,8 @@ Cosmetics take files next to the mod's file. They change how the chart looks, ne
 A chapter of new songs ([[Custom charts]]): `{ code =, title =, cover =, songs = {...} }`, or one described by a
 manifest at a url, signed by the key: `{ url =, key = }`. Paths are next to the mod unless absolute. A song's `id`
 stays the same when its title changes. A `private` chapter's plays are never told to anyone (friends, phigros.tools).
+`songs` may be empty: the card still shows, and tapping it runs `empty` (in a coroutine) instead of opening a
+song list.
 ```lua
 chapter{
   code = "MyPack", title = "My pack", cover = "cover.jpg",
@@ -2042,6 +2062,9 @@ chapter{ code = "Drafts", title = "Drafts", cover = "/sdcard/cover.jpg", private
   { id = "draft-1", folder = "/sdcard/draft", title = "Draft", artist = "Me", illustrator = "Me",
     levels = { EZ = { difficulty = 1, charter = "Me" } } } } }
 chapter{ url = "https://example.com/mypack/index.json", key = "<hex ed25519 public key>" }
+chapter{ code = "Inbox", title = "Inbox", cover = "cover.jpg", songs = {}, empty = function()
+  toast("Nothing downloaded yet")
+end }
 ```
 
 | Parameter | Type | |
