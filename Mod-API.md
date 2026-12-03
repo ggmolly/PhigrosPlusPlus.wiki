@@ -85,7 +85,7 @@ used most.
 | `leave` | the song is quit, retried or finished | |
 | `finish` | the song ended | its `Stats` |
 | `jump` | the song jumped (`phigrospp.jump`) | the time jumped to |
-| `restart` | the song was put back at its start (`phigrospp.restart`) | |
+| `restart` | the song was put back at its start (`phigrospp.restart`), or a preview became a play (`phigrospp.preview(false)`) | |
 | `replays` | a replay was recorded or deleted | |
 | `best` | a recorded play beat or tied the chart's record (with modifiers: the best of the player's replays with the same ones) | its replay's path |
 | `link` | the app was opened or brought back by a `phigrospp://` link | the url |
@@ -361,9 +361,12 @@ Returns `string`
 
 ### `phigrospp.json.encode(object)`
 
-A table as json, and back. The table is flat: its values are strings, numbers and booleans.
+A table as json, and back. Tables nest: one with a `[1]` is a list, the others are objects, and a nil value leaves
+its key out. What `decode` makes keeps its empty lists, `json.list` makes one by hand. Integers come out as integers
+and floats so they decode to the same float. An infinite or NaN number isn't json, don't give it.
 ```lua
 print(phigrospp.json.encode({ plays = 3, name = "hi" })) --> {"plays":3,"name":"hi"}
+print(phigrospp.json.encode({ tags = phigrospp.json.list(), best = { 0.1 } })) --> {"tags":[],"best":[0.1]}
 print(phigrospp.json.decode('{"version":"0.3.0"}').version) --> 0.3.0
 ```
 
@@ -380,6 +383,16 @@ Returns `string`
 | `json` | `string` |  |
 
 Returns `any`
+
+### `phigrospp.json.list(list?)`
+
+A list that stays one when empty: `json.encode` writes `[]` for it, where an empty table is `{}`.
+
+| Parameter | Type | |
+|---|---|---|
+| `list?` | `table` |  |
+
+Returns `table`
 
 ### `phigrospp.write(path, data)`
 
@@ -913,7 +926,7 @@ ui.cover(row, "my-cover", { 0, 96 }, { 170, 96 }, "Glaciaxion.SunsetRay.0", "IN"
 | `name` | `string` |  |
 | `pos` | `Vector` |  |
 | `size` | `Vector` |  |
-| `id` | `string` | the song's id |
+| `id` | `string` | the song's id, a custom song's too |
 | `level?` | `Difficulty` |  |
 
 Returns `LeanPolygon`
@@ -1034,6 +1047,45 @@ end)
 | `name` | `string` |  |
 
 Returns `View`
+
+### `ui.touch(shape, on)`
+
+Fingers on a shape of a canvas `ui.screen` made, every one of them: `began` runs as one lands on the shape, then
+`moved` and `ended` (lifted or cancelled) follow that finger wherever it goes. `x` and `y` are in the shape's units from
+its bottom left. A finger goes to the shape made last under it, never to one hidden or under a popup or a toast. The
+functions run like a button's, so they can wait for a popup.
+```lua
+local area = ui.rect(canvas, "my-pad", { 100, 100 }, { 600, 400 }, ui.colours.faint)
+ui.touch(area, {
+  began = function(x, y, finger) print("down", x, y) end,
+  moved = function(x, y) dot.transform.anchoredPosition = { x, y } end,
+  ended = function(x, y) print("up", x, y) end,
+})
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `shape` | `Unity` |  |
+| `on` | `{ began?: fun(x: number, y: number, finger: integer), moved?: fun(x: number, y: number, finger: integer), ended?: fun(x: number, y: number, finger: integer) }` |  |
+
+### `ui.ask(hint, value)`
+
+The system's keyboard holding `value`, from a button's function or a coroutine: waits and returns what was typed, a
+number when `value` is one (its keyboard has the digits), nil when the player backs out or types no number.
+```lua
+button("Rename", function()
+  local name = ui.ask("Name", "Untitled")
+  local bpm = ui.ask("BPM", 120)
+  if name and bpm then print(name, bpm) end --> Song	174
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `hint` | `string` | shown while it's empty |
+| `value` | `string\|number` |  |
+
+Returns `string\|number?`
 
 ### `ui.toasted(x, y)`
 
@@ -1311,19 +1363,20 @@ Returns `UnityWebRequest`: the request, `:Abort()` cancels it
 | Field | Type | |
 |---|---|---|
 | `open?` | `fun()` |  |
-| `message?` | `fun(text: string)` |  |
+| `message?` | `fun(data: string, binary: boolean)` | a whole message, text unless binary |
 | `close?` | `fun()` | it ended or never opened |
 
 ### `phigrospp.socket(url, handlers)`
 
-A WebSocket carrying texts.
+A WebSocket carrying texts, and bytes as binary messages.
 ```lua
 local socket
 socket = phigrospp.socket("wss://example.com/live", {
   open = function() socket.send("hello") end,
-  message = function(text) print(text) end,
+  message = function(data, binary) print(binary and #data .. " bytes" or data) end,
   close = function() print("closed") end,
 })
+socket.send(phigrospp.read(phigrospp.dir() .. "cover.png"), true) -- binary
 ```
 
 | Parameter | Type | |
@@ -1331,12 +1384,14 @@ socket = phigrospp.socket("wss://example.com/live", {
 | `url` | `string` |  |
 | `handlers` | `SocketHandlers` |  |
 
-Returns `{ send: fun(text: string), close: fun() }`
+Returns `{ send: fun(data: string, binary?: boolean), close: fun() }`
 
 ### `phigrospp.channel(path, domain, heard, closed)`
 
 A socket of phigros.tools signed in with the player's key (`domain` goes before what's signed): `heard[t](message)`
-runs for each json object by its `t`, "welcome" first, `closed()` once it ended.
+runs for each json object by its `t`, "welcome" first, `heard.part(data)` for a binary message, `closed()` once it
+ended. `send` takes a table, or a string sent as it is (bytes with `binary`). `path` may be a whole `ws://` or
+`wss://` url instead.
 ```lua
 local channel = phigrospp.channel("/api/room", "phigros.tools rooms v1\0", {
   welcome = function(message) print(message.t) end, --> welcome
@@ -1348,10 +1403,10 @@ channel.send({ t = "join", room = "ABCD" })
 |---|---|---|
 | `path` | `string` | "/api/room" |
 | `domain` | `string` |  |
-| `heard` | `table<string, fun(message: table)>` |  |
+| `heard` | `table<string, fun(message: table\|string)>` |  |
 | `closed` | `function` |  |
 
-Returns `{ send: fun(message: table), close: fun() }`
+Returns `{ send: fun(message: table\|string, binary?: boolean), close: fun() }`
 
 ## Replays
 
@@ -1639,6 +1694,70 @@ print(phigrospp.speed()) --> 0.75
 
 Returns `number`
 
+### `phigrospp.rechart(json, line?)`
+
+Gives the song being played another chart: the official json text (formatVersion 3, what `phigrospp.phc` returns),
+or with `line` only that line's json, at that index (from 0). The notes from the song's time on come back unjudged.
+The play no longer counts (`phigrospp.counts(false)`). Lines are made or removed to match, any number of them.
+```lua
+phigrospp.rechart(phigrospp.phc(phigrospp.read(phigrospp.dir() .. "IN.phc")))
+phigrospp.rechart('{"bpm":120,"notesAbove":[],...}', 2)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `json` | `string` |  |
+| `line?` | `integer` |  |
+
+### `phigrospp.preview(t?, rate?, silent?)`
+
+Holds the song being played at `t` seconds for an editor: paused without the pause menu, touches not judged, the
+notes from `t` on shown with the holds running then, and no end. Given a rate, time runs from `t` at that speed and
+every note is hit Perfect as it comes, with the music unless `silent`, until the music's end where it stands again.
+`preview(false)` plays it for real from there, after the game's usual wait, the score fresh. The play no longer
+counts. `preview()` returns the time, the song's length and whether time runs.
+```lua
+phigrospp.preview(30)          -- stands at 0:30
+phigrospp.preview(30, 0.5)     -- runs from 0:30 at half speed
+phigrospp.preview(30, 1, true) -- runs without the music
+local t, length, running = phigrospp.preview()
+phigrospp.preview(false)       -- a test play from there
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `t?` | `number\|false` |  |
+| `rate?` | `number` |  |
+| `silent?` | `boolean` |  |
+
+Returns `number?, number?, boolean?`
+
+### `phigrospp.viewport(rect?)`
+
+Draws the song being played in a part of the screen, `{ x, y, width, height }` from 0 to 1 from its bottom left, score
+and pause button included, the rest of the screen left to the mod. Without one it takes the whole screen again, as it
+does once the song is left or the mods reload.
+```lua
+phigrospp.viewport({ 0, 0.29, 0.62, 0.62 }) -- the top left, as the chart editor shows it
+phigrospp.viewport()
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `rect?` | `number[]` |  |
+
+### `phigrospp.leave(scene?)`
+
+Leaves the song being played for its song list, or for a scene of the game.
+```lua
+phigrospp.leave()
+phigrospp.leave("ChapterSelector")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `scene?` | `string` |  |
+
 ### `phigrospp.pauseButton(x, y)`
 
 Whether a point of the screen (pixels) is on the pause button.
@@ -1821,8 +1940,8 @@ Returns `boolean`
 
 ### `phigrospp.play(id, difficulty, mods?, seed?)`
 
-Starts a chart of the game from any screen as its song list does, with these modifiers (none when left out) instead
-of the player's picks.
+Starts a chart of the game or of a custom song from any screen as its song list does, with these modifiers (none when
+left out) instead of the player's picks.
 ```lua
 button("Play a random IN", function()
   local list = songs()
@@ -1909,7 +2028,8 @@ Cosmetics take files next to the mod's file. They change how the chart looks, ne
 ### `chapter(def)`
 
 A chapter of new songs ([[Custom charts]]): `{ code =, title =, cover =, songs = {...} }`, or one described by a
-manifest at a url, signed by the key: `{ url =, key = }`.
+manifest at a url, signed by the key: `{ url =, key = }`. Paths are next to the mod unless absolute. A song's `id`
+stays the same when its title changes. A `private` chapter's plays are never told to anyone (friends, phigros.tools).
 ```lua
 chapter{
   code = "MyPack", title = "My pack", cover = "cover.jpg",
@@ -1918,12 +2038,51 @@ chapter{
       levels = { IN = { difficulty = 13.8, charter = "Me" } } },
   },
 }
+chapter{ code = "Drafts", title = "Drafts", cover = "/sdcard/cover.jpg", private = true, songs = {
+  { id = "draft-1", folder = "/sdcard/draft", title = "Draft", artist = "Me", illustrator = "Me",
+    levels = { EZ = { difficulty = 1, charter = "Me" } } } } }
 chapter{ url = "https://example.com/mypack/index.json", key = "<hex ed25519 public key>" }
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `def` | `table` |  |
+
+### `phigrospp.charts.private(id)`
+
+Whether a song is of a `private` chapter.
+```lua
+print(phigrospp.charts.private("draft-1")) --> true
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `boolean`
+
+### `phigrospp.charts.remove(code)`
+
+Takes away a chapter `chapter{}` added and its songs, gone from the chapter screen once it starts again: not while its
+song list is open.
+```lua
+phigrospp.charts.remove("Drafts")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `code` | `string` |  |
+
+### `phigrospp.charts.music(id)`
+
+Reads a custom song's music file again, after it changed: the song playing takes it once it's decoded.
+```lua
+phigrospp.charts.music("draft-1")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
 
 ### `hitsound(kind, file)`
 
@@ -2228,6 +2387,19 @@ print(#chart.judgeLineList)
 | Parameter | Type | |
 |---|---|---|
 | `data` | `string` |  |
+
+Returns `string`
+
+### `phigrospp.tophc(json)`
+
+The `.phc` file of a chart json (formatVersion 3, as the game reads it), an error when the text isn't one.
+```lua
+phigrospp.write(phigrospp.dir() .. "IN.phc", phigrospp.tophc(json))
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `json` | `string` |  |
 
 Returns `string`
 
