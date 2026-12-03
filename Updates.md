@@ -27,6 +27,13 @@ tapped, it opens a popup whose Update downloads the bundle under a progress bar,
 release that needs a newer app (another native, or a newer game) is offered the same way and opens the release page.
 Skip keeps that version out of the toasts, the Phigros++ tab still offers it.
 
+The Updates channel setting of the Phigros++ tab picks where updates come from. Stable follows GitHub's latest release,
+which is never a pre-release. Beta asks GitHub's API for the newest releases and takes the highest version, a beta
+(`1.1.0-beta.1`, published as a pre-release) or not: it's offered when it runs on this app and game, else the stable one
+is. A beta needing a newer app waits for its stable release, since the installer and phigros.tools only patch the game
+with stable ones. A version is never offered over a newer one already installed, so a player going back to Stable from a
+beta keeps it until a stable release passes it.
+
 A downloaded bundle is `phigros++/bundle`, its Ed25519 signature first. The C side runs it only when the signature is
 the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one
 runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release

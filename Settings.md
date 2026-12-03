@@ -6,7 +6,7 @@ same after a restart.
 ```lua
 local enabled = setting("Say hello", true)                 -- a toggle, on by default
 local times = setting("Times", 3, { 1, 10 })               -- a slider from 1 to 10
-local mood = setting("Mood", "happy", { "happy", "sleepy" }) -- a choice, a tap picks the next one
+local mood = setting("Mood", "happy", { "happy", "sleepy" }) -- a choice, picked in a dropdown
 
 button("Say it now", function()
   for _ = 1, times() do toast("Hello, I'm " .. mood()) end
