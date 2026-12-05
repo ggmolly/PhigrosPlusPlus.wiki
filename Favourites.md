@@ -33,8 +33,8 @@ profile's. Nothing of this touches the player's save.
 
 ## On phigros.tools
 
-A browser signed in to the profile has a star on each song's page (`/charts/<id>`) and a Favourites tab next to
-Friends, listing the starred songs as covers with their titles, each with its star to take it away. It signs the same
-requests with its own key, as it does for Friends. A song starred in a newer game than the site knows waits there
-until the site has it. The server keeps a profile's favourites in its database (`web/server/favourites.ts`), 1000 at
-most, and takes 200 changes per request.
+A browser signed in to the profile has a star on each song's page (`/charts/<id>`), and a Favourites switch among the
+filters of the chart list (`/charts`) that keeps only the starred songs. It signs the same requests with its own key,
+as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it. The
+server keeps a profile's favourites in its database (`web/server/favourites.ts`), 1000 at most, and takes 200 changes
+per request.
