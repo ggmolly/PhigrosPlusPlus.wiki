@@ -92,7 +92,7 @@ used most.
 | `finish` | the song ended | its `Stats` |
 | `jump` | the song jumped (`phigrospp.jump`) | the time jumped to |
 | `restart` | the song was put back at its start (`phigrospp.restart`), or a preview became a play (`phigrospp.preview(false)`) | |
-| `replays` | a replay was recorded or deleted | |
+| `replays` | a replay was recorded or deleted | its path |
 | `best` | a recorded play beat or tied the chart's record (with modifiers: the best of the player's replays with the same ones) | its replay's path |
 | `link` | the app was opened or brought back by a `phigrospp://` link (the core plays `play/<song>/<level>?mods=&seed=` and watches `replay/<sha256>` ones, see [[Replays]]) | the url |
 | `room` | the room the player is in changed ([[Rooms]]) | the room, nil once out of it |
@@ -1684,6 +1684,21 @@ print(best[0] and best[0].header.score) -- the best without modifiers
 
 Returns `table`
 
+### `phigrospp.replay.action(icon, fn)`
+
+A button of the replays' page (the clock next to the song list's Play), left of its bin, shown for the player's
+own replays: the function gets the chosen one's header.
+```lua
+phigrospp.replay.action("send", function(header)
+  toast(("%s %s: %07d"):format(header.id, header.difficulty, header.score))
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `icon` | `Icon` |  |
+| `fn` | `fun(header: table)` |  |
+
 ### `phigrospp.replay.chunk(from)`
 
 The frames of the song being played after the first `from`, as a replay of their own, and how many there are now
@@ -2261,7 +2276,8 @@ Returns `boolean?`
 ### `phigrospp.play(id, difficulty, mods?, seed?)`
 
 Starts a chart of the game or of a custom song from any screen as its song list does, with these modifiers (none when
-left out) instead of the player's picks.
+left out) instead of the player's picks. Random without a seed shuffles with a new one, as the song list's Play does.
+`phigrospp.play(id, difficulty, phigrospp.modifiers.pick())` plays with the player's picks.
 ```lua
 button("Play a random IN", function()
   local list = songs()
