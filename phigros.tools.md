@@ -10,7 +10,9 @@ The key is registered under the name the player has in Phigros (their TapTap nic
 screen), and the server gives it a number: `name#0042`, unique per name and never chosen by the game. The first 12
 hex characters of the key are the player's ID, and their page is `phigros.tools/players/<id>`. Their self-introduction
 (none when they kept the game's placeholder), avatar and background go along, and any change in the game follows on
-phigros.tools, a rename keeping the number when it's free.
+phigros.tools, a rename keeping the number when it's free. A name or self-introduction changed on phigros.tools or
+another device shows in the game in turn, at its next launch (`POST /api/me`) or right away through a socket, unless
+the player changed it in the game since it was last sent.
 
 Another device joins the profile two ways, both from "Sign in to my profile", shown on a device without a profile
 ("Sign out", in red, forgets this device's key and removes it from the profile when it joined with a code). The 16 words
@@ -43,6 +45,10 @@ replay counts for the player who sent it first: the server refuses the same play
 Requests go through the game's `UnityWebRequest` (`phigrospp/lua/net.lua`). This Unity has no `SetRequestHeader`, so
 a signed request is its body behind the public key, an Ed25519 signature of `<METHOD> <path>\n<time><body>` and the
 time in ms, which the server checks in `web/server/auth.ts`.
+
+The sockets of phigros.tools (rooms, friends, the editor) sign in with an `auth` carrying the game's `protocol`, the
+messages it understands beyond the first ones, so the server never sends a game what it can't read: `1` adds
+`profile`, the profile as `/api/me` gives it, which the core follows on any socket. A game that doesn't say is `0`.
 
 With sync on, a play that beats the chart's record sends its replay to `POST /api/replays`
 (`phigrospp/lua/sync.lua`). Every play is still kept on the device, unsigned, and a replay is signed with the player's
