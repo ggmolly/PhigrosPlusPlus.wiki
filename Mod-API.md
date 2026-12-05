@@ -805,6 +805,21 @@ bot:SetActive(false) -- a GameObject
 
 Returns `GameObject`
 
+### `ui.barButton(icon, label, fn)`
+
+A button like the song list's Random one, left of it in its bar: the bar has room for one.
+```lua
+on("scene", function(name)
+  if name == "SongSelector" then ui.barButton("search", "Search", function() toast("Searching") end) end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `icon` | `Icon` |  |
+| `label` | `string` |  |
+| `fn` | `fun()` |  |
+
 ### `ui.switch(label, lit, fn)`
 
 A switch like the song list's Mirror one, after it and those already there: lit while `lit` says so, `fn` runs on
@@ -2109,7 +2124,7 @@ phigrospp.charts.music("draft-1")
 
 ### `hitsound(kind, file)`
 
-Any sound Android plays, for tap (also holds), drag or flick.
+An Ogg Vorbis sound, or any other the device plays, for tap (also holds), drag or flick.
 ```lua
 hitsound("tap", "tap.ogg")
 hitsound("flick", "flick.wav")

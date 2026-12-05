@@ -36,7 +36,8 @@ chapter{
   (`SP = { charter = "Me" }`). Give it as the song's only level, as the game did.
 - Charts are `.phc` files, the lossless format the chart-codec repo encodes from the game's chart json
   (`formatVersion` 1 or 3). Phigros++ decodes them in memory when a level starts.
-- Music is anything Android plays. phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
+- Music is Opus in WebM or Ogg Vorbis, which Phigros++ decodes itself, or anything else the device plays.
+  phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
 - `code` must be unique: it's in the save keys Phigros++ keeps out of the save (`NowSong<code>`), so pick a name and not
   a word. Song ids are `<code>_<title>_<artist>`.
 - `songs` may be empty: the card still shows on the chapter screen. Tapping it then runs the chapter's `empty`, a

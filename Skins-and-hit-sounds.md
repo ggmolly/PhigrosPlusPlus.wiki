@@ -28,7 +28,7 @@ skin.line({ ap = "#ffd27f", fc = "#7fd4ff", normal = "#ffffff" }) -- the judge l
 - The hit effect's frames are read from the top left one, row by row. It also takes `seconds` (how long it plays),
   `scale` (1 is as wide as the game's effect), `perfect` and `good` (a colour for each, like `"#ffec9f"`) and
   `sparks = false` to hide the game's sparks around it.
-- Sounds are of any format Android plays: OGG, MP3, WAV...
+- Sounds are Ogg Vorbis, which Phigros++ decodes itself, or any other format the device plays: MP3, WAV...
 - The judge line colours are for an all perfect run (`ap`), a full combo (`fc`) and everything else (`normal`).
 
 A skin only changes how the chart looks and sounds, never what it tells the player: notes stay where the game puts
