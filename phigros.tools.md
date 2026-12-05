@@ -58,15 +58,15 @@ The trophy next to the chapter screen's settings shows the leaderboard without s
 `phigrospp/lua/leaderboard.lua`): the players by RKS 50 at a time, counting every record or verified replays only, and
 a player's row opens their page.
 
+A play of a fan chart goes the same way to a leaderboard of its own, `GET /api/fancharts` listing them and
+`GET /api/fancharts/<the chart file's sha-512, or the leaderboard's id>` its plays, and nowhere else on the profile
+([[Fan charts]]).
+
 The tab next to it lists the rooms players play charts together in ([[Rooms]]), which take a profile.
 
 Mods run with everything Phigros++ has (the game through il2cpp, files, the key's functions), so a mod can read the
 key: install only mods you trust.
 
 The official custom charts are served from `phigros.tools/chapters/<code>/` (`web/server/routes/chapters/`): a signed
-A play of a fan chart goes the same way to a leaderboard of its own, `GET /api/fancharts` listing them and
-`GET /api/fancharts/<the chart file's sha-512, or the leaderboard's id>` its plays, and nowhere else on the profile
-([[Fan charts]]).
-
 manifest, the Opus music, the covers and the `.phc` charts, published by `web/scripts/publish-charts.ts` into the
 server's `data/chapters/` without a deploy ([[Custom charts]]).
