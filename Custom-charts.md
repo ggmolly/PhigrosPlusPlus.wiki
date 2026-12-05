@@ -2,7 +2,8 @@
 
 `chapter{}` adds a chapter of new songs to the chapter screen. Its songs play like the game's own, with the game's
 song list, level and result screens. The game never learns about them: they stay out of its save, its records and
-RKS, and phigros.tools. Phigros++ keeps their records and purchases in `phigros++/charts/progress.lua`.
+RKS, and phigros.tools, except a level that says where its chart is from (`source` below). Phigros++ keeps their
+records and purchases in `phigros++/charts/progress.lua`.
 
 A mod describes a chapter whose files sit next to it:
 
@@ -36,13 +37,20 @@ chapter{
   (`SP = { charter = "Me" }`). Give it as the song's only level, as the game did.
 - Charts are `.phc` files, the lossless format the chart-codec repo encodes from the game's chart json
   (`formatVersion` 1 or 3). Phigros++ decodes them in memory when a level starts.
+- A `.phc` can carry extras, what community charts say past the official format (chart-codec's README): notes that
+  are never judged, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a colour, a
+  size or a part of the screen. The game plays them (`phigrospp/lua/extras.lua`), the images being files of the song's
+  folder named by the extras. Fake notes count for nothing: not in the score, the combo or a replay.
+- A level with `source = { site = "phira", id = "41412", hash = "<sha-512 hex of the chart's file there>" }` is a
+  chart of PhiZone (`phizone`) or Phira: its replays go to its leaderboard on phigros.tools ([[Fan charts]]).
+  `phigrospp.charts.source(id, level)` reads it back.
 - Music is Opus in WebM or Ogg Vorbis, which Phigros++ decodes itself, or anything else the device plays.
   phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
 - `code` must be unique: it's in the save keys Phigros++ keeps out of the save (`NowSong<code>`), so pick a name and not
   a word. Song ids are `<code>_<title>_<artist>`.
 - `songs` may be empty: the card still shows on the chapter screen. Tapping it then runs the chapter's `empty`, a
-  function run in a coroutine (so it can open a dialog), instead of opening an empty song list. The PhiZone chapter
-  opens its browser this way ([[PhiZone]]).
+  function run in a coroutine (so it can open a dialog), instead of opening an empty song list. The Fan charts chapter
+  opens its browser this way ([[Fan charts]]).
 - A priced song is bought with the game's own Unlock button. The data spent is the one thing a custom chapter
   changes in the save; Phigros++ keeps that the song was bought, since the game only knows its own songs' keys.
 

@@ -1,0 +1,75 @@
+# Fan charts
+
+[PhiZone](https://www.phi.zone) and [Phira](https://phira.moe) host charts made by the community. The built-in mod
+`mods/fancharts/` lists both in the game and plays the ones the player downloads, in a Fan charts chapter placed after
+Legacy ([[Custom charts]]).
+
+The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen
+and in its song list, opens the browser. Its rows show each chart's song, charter, level and site, newest first.
+Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty,
+show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Tapping a row downloads the chart,
+then plays, updates or deletes it.
+
+With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both
+sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a
+toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of its
+regular division whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level
+or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when
+several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither.
+
+## What is downloaded
+
+The game talks to `api.phi.zone` and `res.phizone.cn`, or to `phira.5wyxi.com` and its file host, directly: nothing
+goes through phigros.tools, which never serves a chart, a song or a picture of either. A chart lands in
+`phigros++/phizone/<id>/` or `phigros++/phira/<id>/`:
+
+- `chart.json`: the chart as its site listed it, for the song list and to tell an update apart
+- `sha512`: the SHA-512 of the chart's file as its site published it (the `.pez` for Phira), which names what was
+  played to a leaderboard
+- `<LEVEL>.phc`: the chart converted, its level being EZ, HD, IN, AT or SP (every other level shows as SP)
+- the images its lines are drawn with, under their own names
+- `music.<ext>`, `cover.jpg` and `blur.jpg`: its song and illustration. PhiZone's file host makes the two jpg, a
+  Phira illustration is cut and blurred on the device (`phigrospp.jpg`)
+
+A Phira chart is a `.pez`, a zip: its `info.yml` (or `info.txt`) names the chart, the song and the illustration, and
+only those and the lines' images are unpacked, by `phigrospp.unzip`. Phira's thumbnails are WebP, which Android reads
+for the game (`phigrospp.webp`); on iOS its rows have no picture.
+
+Files are written in `<id>.part/` first and moved in place once all are there, so a cancelled or failed download
+leaves nothing behind. Deleting a chart deletes its folder, not its records, which stay with Phigros++'s custom
+songs and never reach the player's save.
+
+## Conversion
+
+Re:PhiEdit (`.json`), PhiEditor (`.pec`) and official charts are read: `pec.lua` reads a PEC chart as RPE, `rpe.lua`
+turns RPE into the official chart format, a few lines at a time so the game keeps drawing. Eased events, event layers
+and parent lines are baked into linear events. What the official format can't say goes into the `.phc` as extras
+([[Custom charts]]): fake notes, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a
+colour, a size or a part of the screen.
+
+`web/src/fan/` is the same conversion for phigros.tools, which judges the replays with it: it must write the same
+chart, so neither changes alone.
+
+Still ignored: `isCover` 0, the controls by distance (`posControl`, `alphaControl`, `sizeControl`, `yControl`),
+`inclineEvents`, `paintEvents`, `gifEvents`, a note's own sound, tint and judge area, `useRpe170Speed`, and the
+shaders and videos of `extra.json`.
+
+## Leaderboards
+
+Every fan chart has a leaderboard on phigros.tools, [phigros.tools/leaderboard](https://phigros.tools/leaderboard)
+with Charts on Fan charts, and in the game behind the clock next to the play button, where the other players' plays
+are listed with the device's replays and watched like any replay ([[Replays]]).
+
+With sync and Upload replays on ([[phigros.tools]]), a play without [[Modifiers]] that none of the player's replays
+of the same chart file beats sends its replay, which names the site, the chart's id there and the file's SHA-512.
+The server downloads that chart from its site the first time it sees it, checks the hash, converts it and plays the
+replay back with the game's own judge: only a play it finds the same counts. A chart its site changed or removed
+since can't be checked, and its plays don't count.
+
+Charts that play the same (the same notes at the same times, fakes aside) share a leaderboard, whichever site or
+version they come from. phigros.tools keeps a chart's title, credits, level, the address of its cover on its site and
+a link to it, and the converted chart to judge with, which it never serves.
+
+A fan chart's plays show on its leaderboard only: not on the player's page, in their RKS or stats, nor to their
+friends. Rooms, challenges and favourites stay with the game's own charts. A chart downloaded before Phigros++ 1.4.0
+shows Update: downloading it again gives it the hash a leaderboard needs.

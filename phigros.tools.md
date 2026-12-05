@@ -58,5 +58,9 @@ Mods run with everything Phigros++ has (the game through il2cpp, files, the key'
 key: install only mods you trust.
 
 The official custom charts are served from `phigros.tools/chapters/<code>/` (`web/server/routes/chapters/`): a signed
+A play of a fan chart goes the same way to a leaderboard of its own, `GET /api/fancharts` listing them and
+`GET /api/fancharts/<the chart file's sha-512, or the leaderboard's id>` its plays, and nowhere else on the profile
+([[Fan charts]]).
+
 manifest, the Opus music, the covers and the `.phc` charts, published by `web/scripts/publish-charts.ts` into the
 server's `data/chapters/` without a deploy ([[Custom charts]]).

@@ -9,14 +9,14 @@ a browser.
 
 A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its
 star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was
-added or removed. Songs of custom chapters and of PhiZone have no star, since phigros.tools only knows the game's own
+added or removed. Songs of custom chapters and fan charts have no star, since phigros.tools only knows the game's own
 songs.
 
 Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs,
 the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level
 picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the
 song from any chapter, with the modifiers the player picked, once its level is unlocked. The bar has room for one button, so Favourites
-isn't shown in PhiZone's chapter, where Search takes it.
+isn't shown in the Fan charts chapter, where Search takes it.
 
 ## Sync
 

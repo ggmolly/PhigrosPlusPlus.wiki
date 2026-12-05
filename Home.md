@@ -20,5 +20,6 @@
 - [[Friends]]: seeing friends online, watching their plays live, inviting them into a room
 - [[Favourites]]: starring songs in the game or on phigros.tools, and playing them from one page
 - [[Editor]]: making charts in the game, paired live with the editor of phigros.tools
-- [[PhiZone]]: community charts listed, downloaded and converted in the game
+- [[Fan charts]]: community charts of PhiZone and Phira listed, downloaded and converted in the game, and their
+  leaderboards
 - [[phigros.tools]]: sync, the player's key and what's uploaded
