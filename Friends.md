@@ -68,7 +68,7 @@ replay of that result from that player (`unsent` until it arrived, `unverified` 
 
 The friend hears of it once the worker verified the replay: right away while their game is open, at its next
 connection otherwise. Their toast reads "Name#0042 challenges you: 0987654 on Song IN" (the total the modifiers give)
-and waits for the song's end like any toast. Tapping it plays the same chart, level, modifiers and seed
+and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed
 (`phigrospp.play`), or says the chart isn't unlocked and starts nothing, as rooms do. That play's replay goes to
 phigros.tools even when it's no best.
 
