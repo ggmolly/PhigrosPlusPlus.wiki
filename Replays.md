@@ -10,6 +10,12 @@ is fed back with its touches, song time and delta time, so the game judges exact
 play that jumped in its song (`phigrospp.jump`, the SKIP button) makes the same jumps with its music. The replay ends on
 the game's result screen with every step that saves or unlocks something skipped, and its retry button watches it again.
 
+Pages of phigros.tools open the game: a replay's Watch in game is a `phigrospp://replay/<sha256>` link, which downloads
+that replay and watches it from any screen, and its Play in game a `phigrospp://play/<song>/<level>?mods=<bits>&seed=<n>`
+link (the song's id without its `.0`), which starts the chart with the replay's modifiers and seed for the player to
+play. A chart's page has the same Play in game for each level, without modifiers. On a chart the player hasn't
+unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts.
+
 A tap during a replay shows the player: a seek bar, restart, 5 seconds back and forward, pause and a speed from 0.25×
 to 16×. Fast speeds and seeking play the recorded frames several at a time inside one screen frame (as many as fit in
 8 ms while seeking), slow ones and the pause hold the game between frames, and going back puts every note back
