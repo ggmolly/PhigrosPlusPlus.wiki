@@ -91,8 +91,8 @@ unlocked in the game that watches. The cross leaves it.
 ## The socket
 
 The game keeps one WebSocket to `wss://phigros.tools/api/friends` while it runs and has a profile
-(`phigrospp.channel`), carrying JSON objects named by `t`. `web/server/friends.ts` is the other end and says what
-each means. It signs in like a room's socket, with `phigros.tools friends v1\0` before the nonce. A connection that
+(`phigrospp.channel`), carrying JSON objects named by `t`. `web/server/friends.ts` is the other end, and the tables
+below say what each means. It signs in like a room's socket, with `phigros.tools friends v1\0` before the nonce. A connection that
 drops is made again after 5 seconds, then twice as long each time up to a minute, and the server keeps the player
 online for 30 seconds: their friends see nothing of a short cut. What a play streamed meanwhile goes once it's back.
 A second device of the same player takes the place of the first, which stays out until its friends' screen is opened.

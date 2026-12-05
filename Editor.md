@@ -53,8 +53,8 @@ keeps nothing.
 ## The socket
 
 The game keeps one WebSocket to `wss://phigros.tools/api/editor` (`phigrospp.channel`) once the editor was opened,
-carrying JSON objects named by `t` and binary frames for the song. `web/server/editor.ts` is the other end and says
-what each means, `web/src/editor-link.ts` is the browser's client, which `link.lua` ports message for message: none of
+carrying JSON objects named by `t` and binary frames for the song. `web/server/editor.ts` is the other end (the tables below
+say what each means), `web/src/editor-link.ts` is the browser's client, which `link.lua` ports message for message: none of
 them changes alone. The server greets with a nonce, which the game signs with the profile's key (`phigros.tools editor
 v1\0` before it). A connection that drops is made again after 1 second, twice as long each time up to 30 seconds.
 

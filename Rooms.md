@@ -74,8 +74,8 @@ one password a second, so it can't be guessed by trying them all.
 ## The socket
 
 The game keeps one WebSocket to `wss://phigros.tools/api/room` (`phigrospp.socket`, .NET's `ClientWebSocket` that
-the game ships), carrying JSON objects named by `t`. `web/server/rooms.ts` is the other end and says what each
-means. The server greets with a nonce, which the game signs with the profile's key (`phigros.tools rooms v1\0`
+the game ships), carrying JSON objects named by `t`. `web/server/rooms.ts` is the other end, and the tables below
+say what each means. The server greets with a nonce, which the game signs with the profile's key (`phigros.tools rooms v1\0`
 before it, so the signature is good for nothing else). Every change of the room then comes whole, scores included
 once a second while a match is played.
 
