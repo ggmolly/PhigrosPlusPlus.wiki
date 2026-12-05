@@ -132,19 +132,27 @@ on("section", function(from, to) print(from, to) end) --> 42.5	60
 
 ## Settings
 
-Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it ([[Settings]]). Each
-function takes the tab's name and a function saying whether the row shows as its last arguments.
+Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it ([[Settings]]) under the
+mod's name and the label, so two mods may both have a "Size". Each function takes a last `options` table: `tab =` the
+tab's name, `shown =` a function saying whether the row shows.
 
-### `setting(label, default, options?, tab?, shown?)` `setting(label, default, tab?, shown?)`
+### `RowOptions`
+
+| Field | Type | |
+|---|---|---|
+| `tab?` | `string` | the tab the row is in, "Phigros++" when not given |
+| `shown?` | `fun(): boolean` | the row shows only while it returns true |
+
+### `setting(label, default, options?)`
 
 A toggle, a slider or a choice, saved. Returns its getter, which sets it when given a value (as if the player had).
 ```lua
 local enabled = setting("Show the thing", true)                 -- a toggle in the Phigros++ tab
-local other = setting("Other thing", false, "My mod")           -- or in a tab of its own
+local other = setting("Other thing", false, { tab = "My mod" }) -- or in a tab of its own
 local size = setting("Size", 1.0, { 0.5, 2 })                   -- a slider, whole numbers when the default is one
 local offset = setting("Offset", 0, { -100, 100, step = 5, unit = "ms", hint = "*Shown under it" })
                                                                 -- with a step: - and + buttons, the value on the right
-local style = setting("Style", "osu", { "osu", "classic" })     -- a choice, picked in a dropdown
+local style = setting("Style", "osu", { "osu", "classic", shown = enabled }) -- a choice, picked in a dropdown
 if enabled() then end
 enabled(false)
 ```
@@ -153,32 +161,28 @@ enabled(false)
 |---|---|---|
 | `label` | `string` |  |
 | `default` | `T` |  |
-| `options?` | `table` | `{ min, max, step =, unit =, hint = }` for a slider, the values for a choice |
-| `tab?` | `string` |  |
-| `shown?` | `fun(): boolean` |  |
+| `options?` | `RowOptions\|table` | also `{ min, max, step =, unit =, hint = }` for a slider, the values for a choice |
 
 Returns `fun(value?: T): T`
 
-### `button(label, fn, tab?, shown?, danger?)`
+### `button(label, fn, options?)`
 
 A button running a function. A label can be a function, the button follows what it returns. `danger` makes the
 label red, for what can't be undone.
 ```lua
 button("Say hello", function() toast("Hello") end)
 local taps = 0
-button(function() return ("Tapped %d times"):format(taps) end, function() taps = taps + 1 end, "My mod")
-button("Forget my records", forget, "My mod", nil, true) -- red, for what can't be undone
+button(function() return ("Tapped %d times"):format(taps) end, function() taps = taps + 1 end, { tab = "My mod" })
+button("Forget my records", forget, { tab = "My mod", danger = true }) -- red, for what can't be undone
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `label` | `string\|fun(): string` |  |
 | `fn` | `fun()` |  |
-| `tab?` | `string` |  |
-| `shown?` | `fun(): boolean` |  |
-| `danger?` | `boolean` |  |
+| `options?` | `RowOptions\|{ danger?: boolean }` |  |
 
-### `link(label, fn, tab?, shown?)`
+### `link(label, fn, options?)`
 
 A label with the game's arrow button, as on its Misc page.
 ```lua
@@ -189,10 +193,9 @@ link("Open the docs", function() CS.UnityEngine.Application.OpenURL("https://doc
 |---|---|---|
 | `label` | `string\|fun(): string` |  |
 | `fn` | `fun()` |  |
-| `tab?` | `string` |  |
-| `shown?` | `fun(): boolean` |  |
+| `options?` | `RowOptions` |  |
 
-### `progress(fn, tab?, shown?)`
+### `progress(fn, options?)`
 
 A bar filled from 0 to 1, redrawn every frame: `fn` returns how far along it is and a text for its middle, or
 `{ left =, center =, right = }`.
@@ -200,32 +203,30 @@ A bar filled from 0 to 1, redrawn every frame: `fn` returns how far along it is 
 progress(function()
   local done = now() % 5 / 5
   return done, ("Downloading, %d%%"):format(math.floor(done * 100))
-end, "My mod")
-progress(function() return 0.25, { left = "song.zip", right = "10 / 40 MB" } end, "My mod")
+end, { tab = "My mod" })
+progress(function() return 0.25, { left = "song.zip", right = "10 / 40 MB" } end, { tab = "My mod" })
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `fn` | `fun(): number, (string\|table)?` |  |
-| `tab?` | `string` |  |
-| `shown?` | `fun(): boolean` |  |
+| `options?` | `RowOptions` |  |
 
-### `row(height, draw, tab?, shown?)`
+### `row(height, draw, options?)`
 
 An empty row `height` high that `draw` fills each time the settings are built, for a preview: `area` is its
 RectTransform, as wide as the tab's rows, `font` the game's.
 ```lua
 row(190, function(area, font)
   phigrospp.ui.cover(area, "my-preview", { 40, 170 }, { 300, 150 }, "Glaciaxion.SunsetRay.0")
-end, "My mod")
+end, { tab = "My mod" })
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `height` | `number` |  |
 | `draw` | `fun(area: Unity, font: Unity)` |  |
-| `tab?` | `string` |  |
-| `shown?` | `fun(): boolean` |  |
+| `options?` | `RowOptions` |  |
 
 ### `tab(name, shown?, draw?)`
 
@@ -235,8 +236,8 @@ centred on screen, and `font` the game's.
 ```lua
 local debug = setting("Debug", false)
 tab("Debug tools", function() return debug() end) -- the tab shows while Debug is on
-button("Dump the scene", function() print(scene()) end, "Debug tools")
-setting("Show my RKS", true, "Profile")             -- a row on the game's Profile page
+button("Dump the scene", function() print(scene()) end, { tab = "Debug tools" })
+setting("Show my RKS", true, { tab = "Profile" })   -- a row on the game's Profile page
 ```
 
 | Parameter | Type | |
@@ -470,6 +471,7 @@ Pages over the song list are made of copies of its own parts, so they look and m
 | `grid?` | `{ cells: (string\|ConfirmTile)[], columns: integer, height: number }` | aligned columns, one is centered |
 | `input?` | `string` | a text box's placeholder: its text is returned second |
 | `progress?` | `fun(): number, string` | a bar from 0 to 1 and its message, redrawn |
+| `done?` | `fun(yes: boolean, text: string?)` | gets the choice of a popup asked for outside of a coroutine |
 
 ### `ChooseTile`
 
@@ -892,9 +894,15 @@ Returns `Page`
 
 ### `ui.confirm(options)`
 
-The game's popup, from a button's function or a coroutine: waits for the choice and returns true for yes.
+The game's popup. From a button's function or a coroutine, it waits for the game's loading screen to go, then for
+the choice, and returns true for yes. From anywhere else (`on("update")`, a socket's message...), it waits for a menu
+without a popup, one after the other, and gives the choice to `done`. The song list is off under it.
 ```lua
 if ui.confirm({ title = "Delete replay", message = "...", yes = "Delete", danger = true }) then end
+on("room", function(room)
+  if not room then ui.confirm({ title = "You left the room", yes = "OK", no = false }) end
+end)
+ui.confirm({ title = "Join?", done = function(yes) if yes then print("joining") end end })
 ```
 
 | Parameter | Type | |
@@ -919,10 +927,10 @@ end)
 |---|---|---|
 | `...` | `any` |  |
 
-### `ui.choose(title, choices)`
+### `ui.choose(title, choices, done?)`
 
 A popup of tiles to pick one of, called like confirm: returns the value of the one tapped, nothing when the player
-backs out.
+backs out. Outside of a coroutine, `done` gets it.
 ```lua
 local value = ui.choose("ggmolly#0042", { { icon = "eye", label = "Watch", colour = ui.colours.green, value = "watch" } })
 ```
@@ -931,6 +939,7 @@ local value = ui.choose("ggmolly#0042", { { icon = "eye", label = "Watch", colou
 |---|---|---|
 | `title` | `string` |  |
 | `choices` | `ChooseTile[]` |  |
+| `done?` | `fun(value: any)` |  |
 
 Returns `any`
 
@@ -1526,13 +1535,19 @@ phigrospp.hold(function(x, y) return playing() and phigrospp.pauseButton(x, y) e
 
 ## Network
 
-### `phigrospp.fetch(method, url, body?, done, timeout?)`
+### `phigrospp.fetch(method, url, body?, done?, timeout?)`
 
-An HTTP request, `timeout` in seconds (30, 0 for none).
+An HTTP request, `timeout` in seconds (30, 0 for none, for big files). `status` is 0 when the server couldn't be
+reached. Without `done`, in a coroutine (a button's function, `ui.confirm`'s caller...), it waits and returns
+`status, body` instead.
 ```lua
 phigrospp.fetch("GET", "https://phigros.tools/api/releases", nil, function(status, body)
   if status ~= 200 then return toast("Offline") end
   print(phigrospp.json.decode(body).version) --> 0.3.0-beta.17
+end)
+button("Check", function()
+  local status, body = phigrospp.fetch("GET", "https://phigros.tools/api/releases")
+  toast(status == 200 and phigrospp.json.decode(body).version or "Offline")
 end)
 ```
 
@@ -1541,14 +1556,14 @@ end)
 | `method` | `string` |  |
 | `url` | `string` |  |
 | `body?` | `string` |  |
-| `done` | `fun(status: integer, body: string)` |  |
+| `done?` | `fun(status: integer, body: string)` |  |
 | `timeout?` | `number` |  |
 
-Returns `UnityWebRequest`: the request, `:Abort()` cancels it
+Returns `UnityWebRequest\|integer, string?`: the request, `:Abort()` cancels it. without `done`, status and body
 
-### `phigrospp.request(method, path, body?, done)`
+### `phigrospp.request(method, path, body?, done?)`
 
-`phigrospp.fetch` to a path of phigros.tools.
+`phigrospp.fetch` to a path of phigros.tools, which waits the same without `done`.
 ```lua
 phigrospp.request("GET", "/api/rooms", nil, function(status, body)
   if status == 200 then print(#phigrospp.json.decode(body)) end
@@ -1560,7 +1575,25 @@ end)
 | `method` | `string` |  |
 | `path` | `string` |  |
 | `body?` | `string` |  |
-| `done` | `fun(status: integer, body: string)` |  |
+| `done?` | `fun(status: integer, body: string)` |  |
+
+Returns `UnityWebRequest\|integer, string?`
+
+### `phigrospp.wait(start)`
+
+Waits in a coroutine for what `start` gives its callback `back`, and returns it: any callback API, waited on.
+```lua
+button("Later", function()
+  phigrospp.wait(function(back) after(2, back) end)
+  toast("Two seconds later")
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `start` | `fun(back: fun(...))` |  |
+
+Returns `any ...`
 
 ### `SocketHandlers`
 
@@ -1594,17 +1627,19 @@ Returns `{ send: fun(data: string, binary?: boolean), close: fun() }`
 
 A socket of phigros.tools signed in with the player's key (`domain` goes before what's signed): `heard[t](message)`
 runs for each json object by its `t`, "welcome" first, `heard.part(data)` for a binary message, `closed()` once it
-ended. `send` takes a table, or a string sent as it is (bytes with `binary`). `path` may be a whole `ws://` or
-`wss://` url instead.
+dropped. `send` takes a table, or a string sent as it is (bytes with `binary`). What's sent before the welcome waits
+for it, across drops too, and goes right before what `heard.welcome` sends. `ready()` says whether it went. `open()`
+makes a dropped channel again, `close()` ends it and forgets what waited. `path` may be a whole `ws://` or `wss://`
+url instead.
 
 A `kept` channel follows the profile: it's made once there's one, again a while after it dropped (a second, twice as
-long each time up to a minute), and closed when the profile changes, `closed(true)` then. Its `send` does nothing while
-it's down, `close()` ends it until `open()` or another profile.
+long each time up to a minute), and closed when the profile changes, `closed(true)` then. `close()` ends it until
+`open()` or another profile.
 ```lua
 local channel = phigrospp.channel("/api/room", "phigros.tools rooms v1\0", {
   welcome = function(message) print(message.t) end, --> welcome
 }, function() print("gone") end)
-channel.send({ t = "join", room = "ABCD" })
+channel.send({ t = "join", room = "ABCD" }) -- goes once the server said welcome
 ```
 
 | Parameter | Type | |
@@ -1615,7 +1650,7 @@ channel.send({ t = "join", room = "ABCD" })
 | `closed` | `fun(moved: boolean?)` | moved: a kept channel closed for another profile |
 | `kept?` | `boolean` |  |
 
-Returns `{ send: fun(message: table\|string, binary?: boolean), close: fun(), open: fun() }`
+Returns `{ send: fun(message: table\|string, binary?: boolean), ready: fun(): boolean, close: fun(), open: fun() }`
 
 ## Replays
 
@@ -1768,6 +1803,8 @@ A judged note.
 | `offset` | `number?` | in ms, nil for a miss |
 | `combo` | `integer` |  |
 | `note` | `"tap"\|"drag"\|"hold"\|"flick"` |  |
+| `t` | `number` | the note's time in the chart, in seconds |
+| `score` | `integer` | the play's score with this hit |
 | `x` | `number?` | screen pixels, nil while a replay is sought |
 | `y` | `number?` |  |
 
@@ -1834,7 +1871,7 @@ Returns `Touch[]`
 
 ### `replaying()`
 
-True while a replay plays.
+True while a replay plays, from its `on("song")` (its Preparing screen) on.
 ```lua
 on("hit", function(hit)
   if replaying() then return end -- only the player's own plays
@@ -1925,7 +1962,7 @@ Holds the song being played at `t` seconds for an editor: paused without the pau
 notes from `t` on shown with the holds running then, and no end. Given a rate, time runs from `t` at that speed and
 every note is hit Perfect as it comes, with the music unless `silent`, until the music's end where it stands again.
 `preview(false)` plays it for real from there, after the game's usual wait, the score fresh. The play no longer
-counts. `preview()` returns the time, the song's length and whether time runs.
+counts. `preview()` is `phigrospp.time()`.
 ```lua
 phigrospp.preview(30)          -- stands at 0:30
 phigrospp.preview(30, 0.5)     -- runs from 0:30 at half speed
@@ -1939,6 +1976,19 @@ phigrospp.preview(false)       -- a test play from there
 | `t?` | `number\|false` |  |
 | `rate?` | `number` |  |
 | `silent?` | `boolean` |  |
+
+Returns `number?, number?, boolean?`
+
+### `phigrospp.time()`
+
+The time of the song being played and its length, in seconds, and whether time runs (not paused, or a running
+preview). Nothing outside of a song.
+```lua
+every(1, function()
+  local t, length = phigrospp.time()
+  if t then print(("%d%%"):format(t / length * 100)) end
+end)
+```
 
 Returns `number?, number?, boolean?`
 
@@ -2226,6 +2276,16 @@ end)
 | `difficulty` | `Difficulty` |  |
 | `mods?` | `integer` |  |
 | `seed?` | `integer` |  |
+
+### `phigrospp.selected()`
+
+The chart picked on the song list, nothing elsewhere or while the list is empty.
+```lua
+local id, difficulty = phigrospp.selected()
+if id then print(id, difficulty) end --> Glaciaxion.SunsetRay.0	IN
+```
+
+Returns `string?, Difficulty?`
 
 ### `rks()`
 
