@@ -18,6 +18,7 @@
 - [[Modifiers]]: playing a song easier, harder or shuffled, and what such a play counts for
 - [[Rooms]]: playing a chart with other players at the same time, and the socket that carries it
 - [[Friends]]: seeing friends online, watching their plays live, inviting them into a room
+- [[Favourites]]: starring songs in the game or on phigros.tools, and playing them from one page
 - [[Editor]]: making charts in the game, paired live with the editor of phigros.tools
 - [[PhiZone]]: community charts listed, downloaded and converted in the game
 - [[phigros.tools]]: sync, the player's key and what's uploaded
