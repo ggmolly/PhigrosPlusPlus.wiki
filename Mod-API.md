@@ -37,15 +37,21 @@ Every class of the game and of Unity, by full name: `CS.UnityEngine.GameObject`,
 |---|---|---|
 | `before?` | `fun(self: Unity, ...)` |  |
 | `after?` | `fun(self: Unity, ...): any` | returning a value replaces the result |
+| `skip?` | `fun(self: Unity, ...): boolean` | true keeps the method from running: it returns zero and `after` doesn't run |
 
 ### `hook(class, name, callbacks)` `hook(class, name, params, callbacks)`
 
-Runs functions around a game method: `before` gets its arguments, `after` its arguments then its result.
+Runs functions around a game method: `before` gets its arguments, `after` its arguments then its result. `skip` runs
+after `before` with its arguments: returning true (or failing) keeps the method from running, which then returns
+zero (nil, false, 0) and runs no `after`.
 ```lua
 hook(CS.ScoreControl, "Perfect", {
   before = function(self, noteCode, judgeTime) end,
   after = function(self, noteCode, judgeTime, pos, flag, result) end,
 })
+```
+```lua
+hook(CS.LevelInfo, "UpdateInfo", { skip = function(self, level) return level == "SP" end })
 ```
 
 | Parameter | Type | |
@@ -699,7 +705,7 @@ view.part("all", "", function(root) view.back(root, view.hide) end)
 
 ### `View.tappable(shape, fn)`
 
-Makes anything a button.
+Makes anything a button, as `ui.tappable` does.
 ```lua
 local box = ui.rect(parent, "my-tap", { 0, 0 }, { 200, 80 }, { 0, 0, 0, 0 })
 view.tappable(box, function() toast("Tapped") end)
@@ -724,6 +730,10 @@ view.checkbox(root, { 1800, 120 }, "Spectators", allowed, function() allowed = n
 | `label` | `string` |  |
 | `checked` | `boolean` |  |
 | `fn` | `fun()` |  |
+
+Returns `fun(on: boolean)` (tick)
+
+Returns `number` (width)
 
 ### `View.titles(root, titles, own, pick)`
 
@@ -757,6 +767,22 @@ A screen sliding in over a canvas and its shade.
 `{ white: Colour, dim: Colour, faint: Colour, dark: Colour, gold: Colour, green: Colour, red: Colour, EZ: Colour, HD: Colour, IN: Colour, AT: Colour }`
 
 What they're drawn in, and a level's plate.
+
+### `ui.slide(start, seconds?)`
+
+How far a move begun at `start` (a `now()`) and lasting `seconds` went, from 0 to 1, slow at both ends: 0.35 seconds
+when left out, as panels and pages slide.
+```lua
+local start = now()
+on("update", function() box.color = { 1, 1, 1, ui.slide(start, 2) } end) -- fades in over 2 seconds
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `start` | `number` |  |
+| `seconds?` | `number` |  |
+
+Returns `number`
 
 ### `ui.icon(name)`
 
@@ -810,7 +836,7 @@ Returns `GameObject`
 A button like the song list's Random one, left of it in its bar: the bar has room for one.
 ```lua
 on("scene", function(name)
-  if name == "SongSelector" then ui.barButton("search", "Search", function() toast("Searching") end) end
+  if name == "SongSelector" then ui.barButton("star", "Favourites", function() toast("Favourites") end) end
 end)
 ```
 
@@ -1003,6 +1029,33 @@ box.sprite = image("logo.png")
 
 Returns `Image` (image)
 
+### `ui.group(parent, name)`
+
+An empty object at its parent's bottom left, to hold others: destroying it takes them all.
+```lua
+local row = ui.group(parent, "my-row")
+ui.rect(row, "my-dot", { 20, 20 }, { 10, 10 }, ui.colours.red)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `parent` | `Unity` |  |
+| `name` | `string` |  |
+
+Returns `RectTransform` (group)
+
+### `ui.tappable(shape, fn)`
+
+Makes a graphic (`ui.rect`, `ui.text`...) a button running `fn` when tapped.
+```lua
+ui.tappable(ui.rect(parent, "my-tap", { 0, 0 }, { 200, 80 }, { 0, 0, 0, 0 }), function() toast("Tapped") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `shape` | `Unity` |  |
+| `fn` | `fun()` |  |
+
 ### `ui.text(parent, name, font, pos, size, fontSize, alignment, pivot?)`
 
 A Text in white, placed like `ui.place`, its text overflowing its box. `alignment` is a TextAnchor.
@@ -1024,6 +1077,15 @@ label.text = "Hello"
 
 Returns `Text` (text)
 
+### `ui.scoreFont()`
+
+The font of the score, in a song.
+```lua
+on("song", function() ui.text(canvas, "my-label", ui.scoreFont(), { 40, 40 }, { 0, 0 }, 32, 3).text = "Hi" end)
+```
+
+Returns `Unity` (font)
+
 ### `ui.screen(name, order)`
 
 A canvas over everything in any scene, 1080 units high like the game's menus and `width` wide, whose buttons take
@@ -1042,6 +1104,46 @@ ui.rect(canvas, "my-corner", { width - 120, 1080 - 120 }, { 100, 100 }, ui.colou
 Returns `RectTransform` (canvas)
 
 Returns `number` (width)
+
+### `ui.overlay(name, order)`
+
+A canvas over everything in screen pixels, with no scaling and taking no taps: what's drawn over a song.
+```lua
+local canvas = ui.overlay("my-hud", 32000).transform
+ui.text(canvas, "my-label", ui.scoreFont(), { 40, 40 }, { 0, 0 }, 32, 3).text = "Hi"
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `name` | `string` |  |
+| `order` | `integer` | canvases of a higher order are drawn over |
+
+Returns `GameObject`
+
+### `ui.dialog`
+
+`GameObject?`
+
+The dialog shown (`ui.confirm`, `ui.choose`), dead or nil when none is: what reads touches itself leaves them alone
+while it's open.
+```lua
+if not il2cpp.alive(ui.dialog) then react(touches()) end
+```
+
+### `ui.paging()`
+
+Whether a page (`ui.page`) is over the song list.
+```lua
+print(ui.paging()) --> false
+```
+
+Returns `boolean`
+
+### `ui.danger`
+
+`Colour`
+
+The red of buttons that delete.
 
 ### `ui.view(name)`
 
@@ -1212,9 +1314,14 @@ Returns `Image`
 
 ### `ui.checkbox(parent, name, font, pos, size, label, checked, fn)`
 
-A checkbox.
+A checkbox ending at `pos`, its box before its label, both `size` high: `fn` runs when either is tapped. Returns
+what ticks it or not, and how wide it is.
 ```lua
-ui.checkbox(parent, "my-check", font, { 600, 40 }, 32, "Mirror", mirrored, function() mirrored = not mirrored end)
+local tick
+tick = ui.checkbox(parent, "my-check", font, { 600, 40 }, 32, "Mirror", mirrored, function()
+  mirrored = not mirrored
+  tick(mirrored)
+end)
 ```
 
 | Parameter | Type | |
@@ -1227,6 +1334,10 @@ ui.checkbox(parent, "my-check", font, { 600, 40 }, 32, "Mirror", mirrored, funct
 | `label` | `string` |  |
 | `checked` | `boolean` |  |
 | `fn` | `fun()` |  |
+
+Returns `fun(on: boolean)` (tick)
+
+Returns `number` (width)
 
 ## The device
 
@@ -1243,6 +1354,50 @@ print(texture.width, texture.height) --> 1024	512
 | `bytes` | `string` |  |
 
 Returns `Texture2D`
+
+### `phigrospp.asset(object)`
+
+Keeps a texture or sprite made by a mod until the next reload: Unity destroys those nothing uses when scenes change.
+Returns it.
+```lua
+local sprite = phigrospp.asset(CS.UnityEngine.Sprite.Create(texture, { 0, 0, 64, 64 }, { 0.5, 0.5 }))
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `object` | `Unity` |  |
+
+Returns `Unity`
+
+### `phigrospp.sprite(n, shape)`
+
+A white `n` by `n` sprite drawn from `shape(x, y)`, the distance in pixels from a pixel to the shape's edge (negative
+inside), its centre at 0, 0. The Image showing it tints it.
+```lua
+local disc = phigrospp.sprite(64, function(x, y) return math.sqrt(x * x + y * y) - 30 end)
+ui.rect(parent, "my-dot", { 0, 0 }, { 64, 64 }, ui.colours.gold).sprite = disc
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `n` | `integer` |  |
+| `shape` | `fun(x: number, y: number): number` |  |
+
+Returns `Sprite`
+
+### `phigrospp.click(button, fn)`
+
+Runs `fn` when a Button of the game's UI is tapped, as `ui.tappable` does for a graphic: in a coroutine, so it can
+wait for a dialog, and not again while it waits.
+```lua
+local bar = CS.UnityEngine.Object.FindObjectOfType(CS.PlayerBarControl)
+phigrospp.click(bar:GetComponent(CS.UnityEngine.UI.Button), function() toast("Hi") end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `button` | `Unity` |  |
+| `fn` | `fun()` |  |
 
 ### `phigrospp.share(text)`
 
@@ -1391,6 +1546,22 @@ end)
 
 Returns `UnityWebRequest`: the request, `:Abort()` cancels it
 
+### `phigrospp.request(method, path, body?, done)`
+
+`phigrospp.fetch` to a path of phigros.tools.
+```lua
+phigrospp.request("GET", "/api/rooms", nil, function(status, body)
+  if status == 200 then print(#phigrospp.json.decode(body)) end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `method` | `string` |  |
+| `path` | `string` |  |
+| `body?` | `string` |  |
+| `done` | `fun(status: integer, body: string)` |  |
+
 ### `SocketHandlers`
 
 | Field | Type | |
@@ -1419,12 +1590,16 @@ socket.send(phigrospp.read(phigrospp.dir() .. "cover.png"), true) -- binary
 
 Returns `{ send: fun(data: string, binary?: boolean), close: fun() }`
 
-### `phigrospp.channel(path, domain, heard, closed)`
+### `phigrospp.channel(path, domain, heard, closed, kept?)`
 
 A socket of phigros.tools signed in with the player's key (`domain` goes before what's signed): `heard[t](message)`
 runs for each json object by its `t`, "welcome" first, `heard.part(data)` for a binary message, `closed()` once it
 ended. `send` takes a table, or a string sent as it is (bytes with `binary`). `path` may be a whole `ws://` or
 `wss://` url instead.
+
+A `kept` channel follows the profile: it's made once there's one, again a while after it dropped (a second, twice as
+long each time up to a minute), and closed when the profile changes, `closed(true)` then. Its `send` does nothing while
+it's down, `close()` ends it until `open()` or another profile.
 ```lua
 local channel = phigrospp.channel("/api/room", "phigros.tools rooms v1\0", {
   welcome = function(message) print(message.t) end, --> welcome
@@ -1437,9 +1612,10 @@ channel.send({ t = "join", room = "ABCD" })
 | `path` | `string` | "/api/room" |
 | `domain` | `string` |  |
 | `heard` | `table<string, fun(message: table\|string)>` |  |
-| `closed` | `function` |  |
+| `closed` | `fun(moved: boolean?)` | moved: a kept channel closed for another profile |
+| `kept?` | `boolean` |  |
 
-Returns `{ send: fun(message: table\|string, binary?: boolean), close: fun() }`
+Returns `{ send: fun(message: table\|string, binary?: boolean), close: fun(), open: fun() }`
 
 ## Replays
 
@@ -1547,14 +1723,15 @@ Returns `{ t: number, judgement: Judgement }[]`
 
 ### `phigrospp.replay.state()`
 
-The replay being watched, nil when none is: `frames` (each one's `t` is its song time) and `cursor`, the frame
-it's at.
+The replay being watched, nil when none is: `frames` (each one's `t` is its song time), `cursor` the frame it's at
+(0 before the first), `path` its file (nil for a stream), `stream` the player followed (`replay.follow`), `paused`
+and `speed`.
 ```lua
 local state = phigrospp.replay.state()
 if state then print(state.frames[state.cursor].t) end --> 61.25
 ```
 
-Returns `{ frames: { t: number }[], cursor: integer }?`
+Returns `{ frames: { t: number }[], cursor: integer, path: string?, stream: string?, paused: boolean, speed: number }?`
 
 ### `phigrospp.replay.takeover()`
 
@@ -1727,10 +1904,10 @@ print(phigrospp.speed()) --> 0.75
 
 Returns `number`
 
-### `phigrospp.rechart(json, line?)`
+### `phigrospp.rechart(json, index?)`
 
 Gives the song being played another chart: the official json text (formatVersion 3, what `phigrospp.phc` returns),
-or with `line` only that line's json, at that index (from 0). The notes from the song's time on come back unjudged.
+or with `index` only that line's json, at that index (from 0). The notes from the song's time on come back unjudged.
 The play no longer counts (`phigrospp.counts(false)`). Lines are made or removed to match, any number of them.
 ```lua
 phigrospp.rechart(phigrospp.phc(phigrospp.read(phigrospp.dir() .. "IN.phc")))
@@ -1740,7 +1917,7 @@ phigrospp.rechart('{"bpm":120,"notesAbove":[],...}', 2)
 | Parameter | Type | |
 |---|---|---|
 | `json` | `string` |  |
-| `line?` | `integer` |  |
+| `index?` | `integer` |  |
 
 ### `phigrospp.preview(t?, rate?, silent?)`
 
@@ -1832,6 +2009,7 @@ Returns `boolean`
 | `percent` | `number` |  |
 | `colour` | `Colour` |  |
 | `icon` | `string` | its picture, an svg's paths: `<path d="M9 7 4 12l5 5..."/>` |
+| `excludes` | `integer` | the bit of the one it can't go with, 0 for none: HR's is EZ's |
 
 ### `phigrospp.modifiers.play()`
 
@@ -1894,19 +2072,77 @@ print(phigrospp.modifiers.fits("Glaciaxion.SunsetRay.0", "IN")) --> true
 
 Returns `boolean`
 
-### `phigrospp.modifiers.strip(parent, mods, pos, width)`
+### `phigrospp.modifiers.strip(parent, mask, pos, size, pivot?)`
 
-Their plates in a row under parent, each `width` wide.
+Their plates in a row under parent, each `size` wide and high, placed like `ui.place`: returns the row's
+RectTransform, as wide as the plates.
 ```lua
-phigrospp.modifiers.strip(row, 16 | 8, { 20, 30 }, 48)
+local row = phigrospp.modifiers.strip(parent, 16 | 8, { 20, 30 }, 48)
+print(row.sizeDelta.x) --> 103.2
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `parent` | `Unity` |  |
-| `mods` | `integer` |  |
+| `mask` | `integer` |  |
 | `pos` | `Vector` |  |
-| `width` | `number` |  |
+| `size` | `number` |  |
+| `pivot?` | `Vector` |  |
+
+Returns `RectTransform` (row)
+
+### `phigrospp.modifiers.names(mask)`
+
+Their short names.
+```lua
+print(phigrospp.modifiers.names(16 | 8)) --> HR HD
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `mask` | `integer` |  |
+
+Returns `string`
+
+### `phigrospp.modifiers.multiplier(mask)`
+
+What they make of a score, as it's shown.
+```lua
+print(phigrospp.modifiers.multiplier(16 | 8)) --> ×1.12
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `mask` | `integer` |  |
+
+Returns `string`
+
+### `phigrospp.modifiers.lanes(seed)`
+
+Random's shuffle of a seed: `lanes[i + 1]` is the lane the notes of lane `i` go to, 5 lanes counted from 0.
+```lua
+print(table.concat(phigrospp.modifiers.lanes(83612), " ")) --> 4 0 1 2 3
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seed` | `integer` |  |
+
+Returns `integer[]`
+
+### `phigrospp.modifiers.random(seed)`
+
+What gives the next 32 random bits of a seed each call (mulberry32), the same ones for the same seed.
+```lua
+local next = phigrospp.modifiers.random(42)
+print(next() % 6 + 1) -- a die
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seed` | `integer` |  |
+
+Returns `fun(): integer`
 
 ## Songs and the player
 
@@ -1959,7 +2195,8 @@ Returns `Song?`
 
 ### `phigrospp.unlocked(id, difficulty)`
 
-Whether the player can play a chart of the game: they have it unlocked.
+Whether the player can play a chart of the game: they have it unlocked. nil when the game doesn't list that level for
+the song.
 ```lua
 print(phigrospp.unlocked("Glaciaxion.SunsetRay.0", "IN")) --> true
 ```
@@ -1969,7 +2206,7 @@ print(phigrospp.unlocked("Glaciaxion.SunsetRay.0", "IN")) --> true
 | `id` | `string` |  |
 | `difficulty` | `Difficulty` |  |
 
-Returns `boolean`
+Returns `boolean?`
 
 ### `phigrospp.play(id, difficulty, mods?, seed?)`
 
@@ -2065,6 +2302,12 @@ manifest at a url, signed by the key: `{ url =, key = }`. Paths are next to the 
 stays the same when its title changes. A `private` chapter's plays are never told to anyone (friends, phigros.tools).
 `songs` may be empty: the card still shows, and tapping it runs `empty` (in a coroutine) instead of opening a
 song list.
+
+A chapter also takes `subtitle` (under its title), `banner` (its card's text, the title when left out), `blur` (the
+blurred cover, the cover's when left out), `after` (the code of the chapter it's shown after) and, from a url,
+`files` (each path's SHA-512 in hex, which a signed chapter needs for every file). A song also takes `preview` (the
+seconds its preview plays, `{ 0, 15 }` when left out), `price` (in MB of data, bought like the game's songs, 0 is
+free) and `music`, `cover` and `blur`: paths in place of its folder's `music.webm`, `cover.jpg` and `blur.jpg`.
 ```lua
 chapter{
   code = "MyPack", title = "My pack", cover = "cover.jpg",
@@ -2395,6 +2638,75 @@ print(phigrospp.unbase64("aGkh")) --> hi!
 | Parameter | Type | |
 |---|---|---|
 | `s` | `string` |  |
+
+Returns `string`
+
+### `phigrospp.crypto.sha512(s)`
+
+The SHA-512 of bytes, 64 bytes.
+```lua
+print(phigrospp.hex(phigrospp.crypto.sha512("hi")):sub(1, 16)) --> 150a14ed5bea6cc7
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `s` | `string` |  |
+
+Returns `string`
+
+### `phigrospp.crypto.random(n)`
+
+`n` random bytes from the system.
+```lua
+local seed = phigrospp.crypto.random(32)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `n` | `integer` |  |
+
+Returns `string`
+
+### `phigrospp.crypto.keypair(seed)`
+
+The Ed25519 public key (32 bytes) of a 32 byte seed.
+```lua
+local public = phigrospp.crypto.keypair(seed)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seed` | `string` |  |
+
+Returns `string`
+
+### `phigrospp.crypto.sign(seed, msg)`
+
+The Ed25519 signature (64 bytes) of a message by the key of a 32 byte seed.
+```lua
+local sig = phigrospp.crypto.sign(seed, data)
+print(phigrospp.crypto.verify(phigrospp.crypto.keypair(seed), data, sig)) --> true
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seed` | `string` |  |
+| `msg` | `string` |  |
+
+Returns `string`
+
+### `phigrospp.crypto.x25519(secret, public?)`
+
+X25519: the public key of a 32 byte secret, or with another's public key the secret both share.
+```lua
+local mine = phigrospp.crypto.random(32)
+local shared = phigrospp.crypto.x25519(mine, theirs)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `secret` | `string` |  |
+| `public?` | `string` |  |
 
 Returns `string`
 
