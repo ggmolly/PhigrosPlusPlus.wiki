@@ -1,7 +1,7 @@
 # Friends
 
-Friends are players of phigros.tools who see each other online and what they play, watch each other's plays live and
-invite each other into rooms. They live on phigros.tools, so a player needs a profile there ([[phigros.tools]]).
+Friends are players of phigros.tools who see each other online and what they play, watch each other's plays live,
+invite each other into rooms and challenge each other to beat a replay. They live on phigros.tools, so a player needs a profile there ([[phigros.tools]]).
 They're a built-in mod (`mods/friends/`): `init.lua` talks to the server and follows the plays, `screen.lua` draws
 the friends' screen.
 
@@ -27,7 +27,8 @@ comes online or leaves" and "Tell me when someone beats my best" (below).
 
 A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is
 online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take
-back. Another player's page offers to add them, or says what they already are. The browser signs these requests with
+back. Under it are the challenges still open, sent and received, each with its score, chart and modifiers and a Watch
+button opening its replay (`POST /api/challenges`). Another player's page offers to add them, or says what they already are. The browser signs these requests with
 its own key, as it does for Devices (`POST`, `PUT` and `DELETE /api/friendships`), under the same limits as the game,
 and the games of both players hear of each change at once. A browser is not a game: it never shows online, and
 watching a friend's play is in the game only.
@@ -37,7 +38,7 @@ watching a friend's play is in the game only.
 A friend coming online or leaving, a request, a request accepted and an invitation to a room each show a toast
 (`toast`, see [[Mod API]]) with the friend's avatar, name and number. The requests that came while the game was
 closed are told together at launch ("2 pending friend requests"), and that toast opens the friends' screen. Nothing is told during a song: no toast shows
-over one, and what friends did meanwhile is dropped. Tapping a request's toast opens the friends' screen, tapping an
+over one, and what friends did meanwhile is dropped, but for challenges (below), which wait for its end. Tapping a request's toast opens the friends' screen, tapping an
 invitation's joins the room as its `phigrospp://room/<id>` link does.
 
 Nobody fills someone else's screen. The game tells a player's request once, however often it's made again, a friend
@@ -56,6 +57,27 @@ does. "Tell me when someone beats my best" picks from whom: Everyone (the defaul
 tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a
 song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to
 their friends.
+
+## Challenges
+
+A player challenges a friend to beat one of their replays. The result screen of a play whose replay goes to
+phigros.tools (a best, with Sync uploading replays) has a "Challenge a friend" button right of its retry button, and
+the replays' page (the clock next to Play) has a trophy left of the bin for the player's own replays. Both open the
+friends' screen showing the friends alone, and tapping one sends the challenge. The server takes it once it has the
+replay of that result from that player (`unsent` until it arrived, `unverified` when its touches gave another result).
+
+The friend hears of it once the worker verified the replay: right away while their game is open, at its next
+connection otherwise. Their toast reads "Name#0042 challenges you: 0987654 on Song IN" (the total the modifiers give)
+and waits for the song's end like any toast. Tapping it plays the same chart, level, modifiers and seed
+(`phigrospp.play`), or says the chart isn't unlocked and starts nothing, as rooms do. That play's replay goes to
+phigros.tools even when it's no best.
+
+The friend's next verified play of that chart, level, modifiers and seed settles it, and both players hear how it went
+while their game is open: "Name#0042 challenged you on Song IN: you beat it by 12,340" for the one challenged, "Name#0042
+beat your challenge on Song IN by 12,340" (or fell short, or tied) for the one who sent it. A challenge expires after 7
+days, a settled one is never offered again, and a friendship ending drops the challenges still open between the two.
+Challenges stay between friends: a player who isn't one can't be sent any, and nothing of them shows anywhere else on
+the site. The server holds them to 6 a minute (`slow` past that).
 
 ## Watching a friend
 
@@ -77,13 +99,14 @@ A second device of the same player takes the place of the first, which stays out
 
 | From the game | |
 |---|---|
-| `status` | How the player shows: `visible`, `spectating` (their plays may be watched), and from whom they hear of their bests beaten (`rivals`: `everyone`, `friends` or `none`, which a game that doesn't say gets) |
+| `status` | How the player shows: `visible`, `spectating` (their plays may be watched), from whom they hear of their bests beaten (`rivals`: `everyone`, `friends` or `none`, which a game that doesn't say gets), and whether they hear of challenges (`challenges`, false for a game that doesn't say) |
 | `add` | A `player` to ask or accept: an id, or a `Name#0042` |
 | `remove` | Ends a friendship with a `player` id, declines their request or takes one back |
 | `playing` | The `song` (the game's id) and `level` being played, an empty song for none |
 | `frames` | The play's frames since the last ones (`data`, a replay in base64) |
 | `follow` | The friend (`player`) whose play to hear, `from` the part on, `""` for none |
 | `invite` | Asks a friend (`player`) into the room this player sits in |
+| `challenge` | Challenges a friend (`player`) with this player's replay of a result: its `song`, `level`, `mods` and `score` |
 
 | From the server | |
 |---|---|
@@ -92,9 +115,13 @@ A second device of the same player takes the place of the first, which stays out
 | `frames` | A `player` id and their `data`, to those who follow them |
 | `invite` | The `player` inviting, the `room`'s id and its `name` |
 | `beaten` | The `player` whose verified replay (`replay`, its sha256) of a `song` and `level` scored `score`, past this player's best `was` |
-| `error` | `unknown`, `self` or `full` for a friend refused, `slow` past a limit, `elsewhere`, `no-profile` or `auth` |
+| `challenge` | The `player` challenging, their verified `replay` of a `song` and `level` with its `mods`, `seed` and `score` |
+| `settled` | A challenge settled: the other `player`, the `song`, `level`, the challenge's `score`, the `result` of the play settling it, and whether this player `sent` it |
+| `error` | `unknown`, `self` or `full` for a friend refused, `unsent` or `unverified` for a challenge refused, `slow` past a limit, `elsewhere`, `no-profile` or `auth` |
 
 Who asked whom is kept in the server's database (`friends`: a row per request, two players are friends once both
-asked). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a
+asked), and so are the challenges until they expire (`challenges`: who sent which replay to whom, whether they heard
+of it, and the score that settled it). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a
 best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through
-the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears.
+the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears, and settles the
+challenges a play beats or falls short of (`server/challenges.ts`).
