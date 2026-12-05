@@ -13,7 +13,8 @@ empty) and may have a password: only the players who type it join, and nothing o
 phigros.tools. A room without one is open to anyone, shows live on `phigros.tools/rooms/<id>` and keeps its matches
 there. That page's "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens the game in the room, asking for
 the password when there's one. Invite, in the room, lists the player's friends who are online ([[Friends]]): a tap
-sends one a toast that joins the room.
+sends one a toast that joins the room. The friends of a player who shows online also see the room without a password
+they sit in, with a Join that does the same, and never one with a password.
 
 ## In a room
 

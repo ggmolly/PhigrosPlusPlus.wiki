@@ -17,10 +17,11 @@ just entered closes the friends, and the friends opened from a room hide it unti
   they do, while they still see their friends.
 - **Allow spectating**, next to it, lets friends watch the player's plays, or not.
 
-Under it are the requests to answer, then the friends: those playing first with their chart, those online, those
-offline, and the requests sent. Tapping a row accepts or declines a request, takes one back, removes a friend, or
-watches their play. Both checkboxes are settings of the Phigros++ tab too, with "Tell me when a friend comes online
-or leaves".
+Under it are the requests to answer, then the friends: those playing first with their chart or the room without a
+password they sit in ("In <room>"), those online, those offline, and the requests sent. Tapping a row accepts or
+declines a request, takes one back, removes a friend, watches their play, or joins their room as its
+`phigrospp://room/<id>` link does. Both checkboxes are settings of the Phigros++ tab too, with "Tell me when a friend
+comes online or leaves" and "Tell me when someone beats my best" (below).
 
 ## On phigros.tools
 
@@ -46,6 +47,16 @@ invitations, 30 removals and 30 plays followed: the game is told `slow` past the
 they are every 2 seconds at most, so flipping Appear invisible or starting a song over and over reaches them at that
 pace.
 
+## Someone beats your best
+
+When phigros.tools verifies a replay whose score passes the player's best on a chart (on the site's ranking of that
+chart, counting all plays), the player gets a toast while their game is open: "Name#0042 beat your 0987654 on Song
+IN". Tapping it downloads that replay and watches it in game, which needs the chart unlocked, as watching a friend
+does. "Tell me when someone beats my best" picks from whom: Everyone (the default), Friends only, or None, and the game
+tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a
+song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to
+their friends.
+
 ## Watching a friend
 
 A play is streamed like a room's: twice a second the game sends the frames recorded since the last time
@@ -66,7 +77,7 @@ A second device of the same player takes the place of the first, which stays out
 
 | From the game | |
 |---|---|
-| `status` | How the player shows: `visible`, and `spectating` (their plays may be watched) |
+| `status` | How the player shows: `visible`, `spectating` (their plays may be watched), and from whom they hear of their bests beaten (`rivals`: `everyone`, `friends` or `none`, which a game that doesn't say gets) |
 | `add` | A `player` to ask or accept: an id, or a `Name#0042` |
 | `remove` | Ends a friendship with a `player` id, declines their request or takes one back |
 | `playing` | The `song` (the game's id) and `level` being played, an empty song for none |
@@ -77,10 +88,13 @@ A second device of the same player takes the place of the first, which stays out
 | From the server | |
 |---|---|
 | `hello`, `welcome` | The nonce to sign, then the player the key is and whether their play is still known |
-| `friends` | The whole list at each change: each `player`, their `state` (`friend`, `incoming`, `outgoing`), and for a friend who shows whether they're `online`, what they're `playing` and whether it can be watched (`watch`) |
+| `friends` | The whole list at each change: each `player`, their `state` (`friend`, `incoming`, `outgoing`), and for a friend who shows whether they're `online`, what they're `playing`, whether it can be watched (`watch`) and the `room` without a password they sit in (`id`, `name`) |
 | `frames` | A `player` id and their `data`, to those who follow them |
 | `invite` | The `player` inviting, the `room`'s id and its `name` |
+| `beaten` | The `player` whose verified replay (`replay`, its sha256) of a `song` and `level` scored `score`, past this player's best `was` |
 | `error` | `unknown`, `self` or `full` for a friend refused, `slow` past a limit, `elsewhere`, `no-profile` or `auth` |
 
 Who asked whom is kept in the server's database (`friends`: a row per request, two players are friends once both
-asked). Who is online, what they play and their streams live in its memory.
+asked). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a
+best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through
+the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears.
