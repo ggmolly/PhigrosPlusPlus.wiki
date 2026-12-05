@@ -1,7 +1,8 @@
 # Updates
 
-The bundle (`scripts/bundle.sh`) is a `phigros++ <native> <version> <platform>:<game>... hooks:<version>` line followed by every core file in load
-order, `words.txt` and `mods/`, read by `phigrospp/bundle.c`:
+The bundle (`scripts/bundle.sh`) is a `phigros++ <native> <version> <platform>:<game>... hooks:<version>` line followed by
+the size of its files and their raw deflate: every core file in load order, `words.txt` and `mods/`, read by
+`phigrospp/bundle.c`:
 
 | File | |
 |---|---|
