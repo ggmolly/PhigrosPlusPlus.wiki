@@ -18,15 +18,15 @@ if enabled() then toast("Hello!") end
 `setting` gives back a function: call it to read the current value. Calling it with a value changes the setting, as
 if the player had.
 
-The label is also the name the value is saved under, so it can be used only once across all mods: a second
-`setting` or `button` with the same label stops the mod from loading. Pick labels that say what they do, like
-"Say hello" rather than "Enabled".
+The value is saved under the mod's name and the label, so another mod can have a "Times" of its own, but a mod can
+use a label only once: a second `setting` or `button` of the same mod with the same label stops it from loading. Pick
+labels that say what they do, like "Say hello" rather than "Enabled".
 
-Give a last argument to put the rows in a tab of their own, named after your mod:
+Give a last options table to put the rows in a tab of their own, named after your mod:
 
 ```lua
-local enabled = setting("Say hello", true, "My mod")
-button("Say it now", sayIt, "My mod")
+local enabled = setting("Say hello", true, { tab = "My mod" })
+button("Say it now", sayIt, { tab = "My mod" })
 ```
 
 To react the moment the player changes something:

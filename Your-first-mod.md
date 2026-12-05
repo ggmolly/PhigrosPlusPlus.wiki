@@ -11,7 +11,7 @@ node mod.mjs new hello
 `hello/` is a mod, ready to become a GitHub repository ([[Publishing a mod]]). Its `init.lua`:
 
 ```lua
-local loud = setting("Say hello", true, "hello")
+local loud = setting("Say hello", true, { tab = "hello" })
 
 on("song", function(chart)
   if loud() then toast("Good luck on " .. chart.name) end
