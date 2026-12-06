@@ -35,6 +35,7 @@ of a download goes through phigros.tools. A chart lands in
 - `<LEVEL>.phc`: the chart converted, its level being EZ, HD, IN, AT or SP (every other level shows as SP)
 - the images its lines are drawn with, under their own names
 - `offset`: the player's offset for it in milliseconds, once one was set
+- `converter`: the version of the conversion that made the `.phc` (`CONVERTER` in `library.lua`, 1 when missing)
 - `music.<ext>`, `cover.jpg` and `blur.jpg`: its song and illustration. PhiZone's file host makes the two jpg, a
   Phira illustration is cut and blurred on the device (`phigrospp.jpg`)
 
@@ -56,6 +57,9 @@ is below 0, and lines drawn as an image, a text, a colour, a size or a part of t
 
 `web/src/fan/` is the same conversion for phigros.tools, which judges the replays with it: it must write the same
 chart, so neither changes alone.
+
+The device keeps no chart file to convert again, so a change to what the conversion writes bumps `CONVERTER`: a chart
+converted before shows Update, and downloading it again converts it with the new one.
 
 Still ignored: `isCover` 0, the controls by distance (`posControl`, `alphaControl`, `sizeControl`, `yControl`),
 `inclineEvents`, `paintEvents`, `gifEvents`, a note's own sound, tint and judge area, `useRpe170Speed`, and the
