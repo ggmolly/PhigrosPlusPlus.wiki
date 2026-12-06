@@ -32,8 +32,8 @@ goes through phigros.tools, which never serves a chart, a song or a picture of e
   Phira illustration is cut and blurred on the device (`phigrospp.jpg`)
 
 A Phira chart is a `.pez`, a zip: its `info.yml` (or `info.txt`) names the chart, the song and the illustration, and
-only those and the lines' images are unpacked, by `phigrospp.unzip`. Phira's thumbnails are WebP, which Android reads
-for the game (`phigrospp.webp`); on iOS its rows have no picture.
+only those and the lines' images are unpacked, by `phigrospp.unzip`. Phira's thumbnails are WebP, which the system
+reads for the game (`phigrospp.webp`).
 
 Files are written in `<id>.part/` first and moved in place once all are there, so a cancelled or failed download
 leaves nothing behind. Deleting a chart deletes its folder, not its records, which stay with Phigros++'s custom
@@ -70,6 +70,15 @@ Charts that play the same (the same notes at the same times, fakes aside) share 
 version they come from. phigros.tools keeps a chart's title, credits, level, the address of its cover on its site and
 a link to it, and the converted chart to judge with, which it never serves.
 
-A fan chart's plays show on its leaderboard only: not on the player's page, in their RKS or stats, nor to their
-friends. Rooms, challenges and favourites stay with the game's own charts. A chart downloaded before Phigros++ 1.4.0
-shows Update: downloading it again gives it the hash a leaderboard needs.
+A fan chart's plays show on its leaderboard, never on the player's page, in their RKS or in their stats. A chart
+downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs.
+
+## With other players
+
+Fan charts are queued in rooms, show to friends while they're played and can be watched, sent as challenges and
+starred as favourites, like the game's own charts ([[Rooms]], [[Friends]], [[Favourites]]). The game names one to the
+others by its song's id (`phira-<id>` or `phizone-<id>`), the SHA-512 of its file and its title. A game that doesn't
+have that very file offers to download it from its site (`phigrospp.charts.get`), then says so when the site has
+moved on to another version: two players only play, watch or challenge each other on the same file. phigros.tools
+passes these on without the chart: a room's page there shows the scores of a fan chart's match, not its plays, and
+its matches aren't kept.

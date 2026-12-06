@@ -2246,7 +2246,8 @@ Returns `Song[]`
 
 ### `song(id)`
 
-A song of the game, nil for none.
+A song of the game or of a custom chapter ([[Custom charts]]), nil for none. A custom song's levels have their
+difficulty as `constant`.
 ```lua
 local s = song("Glaciaxion.SunsetRay.0")
 print(s.name, s.composer, s.charts.IN.constant) --> Glaciaxion	SunsetRay	12.6
@@ -2260,8 +2261,8 @@ Returns `Song?`
 
 ### `phigrospp.unlocked(id, difficulty)`
 
-Whether the player can play a chart of the game: they have it unlocked. nil when the game doesn't list that level for
-the song.
+Whether the player can play a chart of the game or of a custom chapter: they have it unlocked. nil when the game
+doesn't list that level for the song.
 ```lua
 print(phigrospp.unlocked("Glaciaxion.SunsetRay.0", "IN")) --> true
 ```
@@ -2420,6 +2421,53 @@ print(source.site, source.id) --> phira	41412
 | `level` | `Difficulty` |  |
 
 Returns `{ site: string, id: string, hash: string }?`
+
+### `phigrospp.charts.has(id, level, hash?)`
+
+Whether the player can play a chart another player named: one they have unlocked, or with `hash` the very file of
+a fan chart ([[Fan charts]]).
+```lua
+print(phigrospp.charts.has("Glaciaxion.SunsetRay.0", "IN")) --> true
+print(phigrospp.charts.has("phira-41412", "IN", room.chart.file)) --> false
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `level` | `Difficulty` |  |
+| `hash?` | `string` | the sha-512 (hex) of a fan chart's file |
+
+Returns `boolean`
+
+### `phigrospp.charts.get(id, level, hash?)`
+
+`phigrospp.charts.has`, after the mods that can get a missing file tried to: Fan charts asks the player, then
+downloads the chart from its site. From a coroutine.
+```lua
+if phigrospp.charts.get(m.song, m.level, m.file) then phigrospp.play(m.song, m.level) end
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `level` | `Difficulty` |  |
+| `hash?` | `string` |  |
+
+Returns `boolean`
+
+### `phigrospp.charts.getter(fn)`
+
+Gives `phigrospp.charts.get` a way to get a file the device lacks. `fn` runs in its coroutine, asks the player
+first, and tells them when it couldn't.
+```lua
+phigrospp.charts.getter(function(id, level, hash)
+  if id:find("^mysite%-") and phigrospp.ui.confirm({ title = "Download this chart?" }) then download(id) end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `fn` | `fun(id: string, level: Difficulty, hash: string)` |  |
 
 ### `phigrospp.charts.private(id)`
 
@@ -2889,7 +2937,7 @@ Returns `string`
 ### `phigrospp.webp(bytes)`
 
 A jpg of an image the system reads and the game doesn't (a webp), for `phigrospp.texture` or `phigrospp.jpg`.
-Nothing when the system can't read it either, and on iOS.
+Nothing when the system can't read it either.
 ```lua
 local texture = phigrospp.texture(phigrospp.webp(body) or body)
 ```

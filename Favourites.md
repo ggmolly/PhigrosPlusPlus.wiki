@@ -9,8 +9,8 @@ a browser.
 
 A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its
 star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was
-added or removed. Songs of custom chapters and fan charts have no star, since phigros.tools only knows the game's own
-songs.
+added or removed. Fan charts have the star too ([[Fan charts]]). Songs of other custom chapters have none, since
+phigros.tools doesn't know them.
 
 Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs,
 the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level
@@ -35,6 +35,8 @@ profile's. Nothing of this touches the player's save.
 
 A browser signed in to the profile has a star on each song's page (`/charts/<id>`), and a Favourites switch among the
 filters of the chart list (`/charts`) that keeps only the starred songs. It signs the same requests with its own key,
-as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it. The
+as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it, and a starred fan chart stays
+on the profile without showing on the site, which lists the game's own songs: the game's page lists it on every
+device that has downloaded it. The
 server keeps a profile's favourites in its database (`web/server/favourites.ts`), 1000 at most, and takes 200 changes
 per request.

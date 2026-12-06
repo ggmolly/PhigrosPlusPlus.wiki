@@ -27,7 +27,8 @@ Anyone adds charts to the room. Add chart hides the screen so the player can bro
 the song list adds it to the room instead of starting it, at the level and with the modifiers picked there
 ([[Modifiers]]). The room is on the first chart added and queues the others after it, 20 at most and 3 from one
 player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or
-the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts, not custom ones.
+the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts and fan charts ([[Fan charts]]), not the songs of other custom
+chapters.
 
 Everyone plays the room's chart their own way. A player's row shows the level and modifiers they play it with: as
 the chart was added, until they tap the level under the cover (which goes to the next level of the song they have
@@ -39,7 +40,8 @@ who then can't join that room again. Tapping the room's name renames it.
 
 Each game tells the room whether it has the chart unlocked at the level its player picked. A player who doesn't is
 marked "No chart" and sits the match out, unless they pick a level they have: a room never gives a song the player
-doesn't own. The others tap Ready, and once everyone who has the
+doesn't own. A fan chart has one level and is named by its file: a player without that very file is marked "No chart"
+too, and tapping the level offers to download it from its site. The others tap Ready, and once everyone who has the
 chart is ready the host's Start sends them all into it, through the song list's own start (`phigrospp.play`). A
 chart played with Random is shuffled from a seed the server draws, the same for everyone.
 
@@ -86,7 +88,7 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | From the game | |
 |---|---|
 | `create`, `join`, `leave` | `name` and `password`, or `room` and `password` |
-| `queue` | A chart to add: `song` (the game's id), `level`, `mods` |
+| `queue` | A chart to add: `song` (the game's id), `level`, `mods`, and for a fan chart `file` (the SHA-512 of its file, as its replays name it) and its `title` |
 | `unqueue` | Takes a chart back, by its `entry`: one's own, or any for the host |
 | `move` | The host's: puts the queued chart `entry` at the place `to` of the queue, from 0 |
 | `pick` | The `level` and `mods` the player plays the room's chart with |
@@ -111,4 +113,5 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `queue` (it's full), `elsewhere`, `no-profile` or `auth` |
 
 Rooms live in the server's memory: restarting it closes them. The matches of rooms without a password are kept in
-its database (`matches`, `match_plays`), which is what the room's page and its link previews show.
+its database (`matches`, `match_plays`), which is what the room's page and its link previews show. A match on a fan
+chart isn't kept, and the room's page shows its scores without its plays: the site never has a fan chart to draw.

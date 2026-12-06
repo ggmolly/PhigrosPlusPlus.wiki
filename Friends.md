@@ -53,7 +53,7 @@ pace.
 When phigros.tools verifies a replay whose score passes the player's best on a chart (on the site's ranking of that
 chart, counting all plays), the player gets a toast while their game is open: "Name#0042 beat your 0987654 on Song
 IN". Tapping it downloads that replay and watches it in game, which needs the chart unlocked, as watching a friend
-does. "Tell me when someone beats my best" picks from whom: Everyone (the default), Friends only, or None, and the game
+does. A best on a fan chart's leaderboard is told the same way ([[Fan charts]]). "Tell me when someone beats my best" picks from whom: Everyone (the default), Friends only, or None, and the game
 tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a
 song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to
 their friends.
@@ -65,11 +65,13 @@ phigros.tools (a best, with Sync uploading replays) has a "Challenge a friend" b
 the replays' page (the clock next to Play) has a trophy left of the bin for the player's own replays. Both open the
 friends' screen showing the friends alone, and tapping one sends the challenge. The server takes it once it has the
 replay of that result from that player (`unsent` until it arrived, `unverified` when its touches gave another result).
+A fan chart's replay can be a challenge when it was played without modifiers, the only ones phigros.tools takes.
 
 The friend hears of it once the worker verified the replay: right away while their game is open, at its next
 connection otherwise. Their toast reads "Name#0042 challenges you: 0987654 on Song IN" (the total the modifiers give)
 and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed
-(`phigrospp.play`), or says the chart isn't unlocked and starts nothing, as rooms do. That play's replay goes to
+(`phigrospp.play`), or says the chart isn't unlocked and starts nothing, as rooms do. A fan chart the friend doesn't
+have is offered from its site first, as rooms do too. That play's replay goes to
 phigros.tools even when it's no best.
 
 The friend's next verified play of that chart, level, modifiers and seed settles it, and both players hear how it went
@@ -86,7 +88,7 @@ A play is streamed like a room's: twice a second the game sends the frames recor
 streams its plays itself) and has a friend online when the song starts, so a play nobody could watch costs no data.
 A friend whose play can be watched shows in green, and Watch plays it in game a couple of seconds behind
 (`phigrospp.replay.follow`), from its start when it's followed late. Like a play of a room, it needs the chart
-unlocked in the game that watches. The cross leaves it.
+unlocked in the game that watches, and a fan chart it doesn't have is offered from its site first. The cross leaves it.
 
 ## The socket
 
@@ -102,11 +104,11 @@ A second device of the same player takes the place of the first, which stays out
 | `status` | How the player shows: `visible`, `spectating` (their plays may be watched), from whom they hear of their bests beaten (`rivals`: `everyone`, `friends` or `none`, which a game that doesn't say gets), and whether they hear of challenges (`challenges`, false for a game that doesn't say) |
 | `add` | A `player` to ask or accept: an id, or a `Name#0042` |
 | `remove` | Ends a friendship with a `player` id, declines their request or takes one back |
-| `playing` | The `song` (the game's id) and `level` being played, an empty song for none |
+| `playing` | The `song` (the game's id) and `level` being played, an empty song for none. A fan chart goes with `file` (the SHA-512 of its file) and its `title` |
 | `frames` | The play's frames since the last ones (`data`, a replay in base64) |
 | `follow` | The friend (`player`) whose play to hear, `from` the part on, `""` for none |
 | `invite` | Asks a friend (`player`) into the room this player sits in |
-| `challenge` | Challenges a friend (`player`) with this player's replay of a result: its `song`, `level`, `mods` and `score` |
+| `challenge` | Challenges a friend (`player`) with this player's replay of a result: its `song`, `level`, `mods` and `score`, and `file` for a fan chart's |
 
 | From the server | |
 |---|---|
@@ -114,14 +116,14 @@ A second device of the same player takes the place of the first, which stays out
 | `friends` | The whole list at each change: each `player`, their `state` (`friend`, `incoming`, `outgoing`), and for a friend who shows whether they're `online`, what they're `playing`, whether it can be watched (`watch`) and the `room` without a password they sit in (`id`, `name`) |
 | `frames` | A `player` id and their `data`, to those who follow them |
 | `invite` | The `player` inviting, the `room`'s id and its `name` |
-| `beaten` | The `player` whose verified replay (`replay`, its sha256) of a `song` and `level` scored `score`, past this player's best `was` |
-| `challenge` | The `player` challenging, their verified `replay` of a `song` and `level` with its `mods`, `seed` and `score` |
+| `beaten` | The `player` whose verified replay (`replay`, its sha256) of a `song` and `level` scored `score`, past this player's best `was`. A fan chart's comes with its `file` and `title` |
+| `challenge` | The `player` challenging, their verified `replay` of a `song` and `level` with its `mods`, `seed` and `score`, and for a fan chart its `file` and `title` |
 | `profile` | The player's profile changed elsewhere (`id`, `name`, `number`, `intro`), to a game of `protocol` 1 or more ([[phigros.tools]]) |
-| `settled` | A challenge settled: the other `player`, the `song`, `level`, the challenge's `score`, the `result` of the play settling it, and whether this player `sent` it |
+| `settled` | A challenge settled: the other `player`, the `song`, `level`, the challenge's `score`, the `result` of the play settling it, and whether this player `sent` it, with the `title` of a fan chart |
 | `error` | `unknown`, `self` or `full` for a friend refused, `unsent` or `unverified` for a challenge refused, `slow` past a limit, `elsewhere`, `no-profile` or `auth` |
 
 Who asked whom is kept in the server's database (`friends`: a row per request, two players are friends once both
-asked), and so are the challenges until they expire (`challenges`: who sent which replay to whom, whether they heard
+asked), and so are the challenges until they expire (`challenges`: who sent which replay to whom, in `replay` or in `fan` for a fan chart's, whether they heard
 of it, and the score that settled it). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a
 best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through
 the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears, and settles the
