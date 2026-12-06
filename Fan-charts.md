@@ -20,7 +20,7 @@ several pages in a row had nothing to show. Most played and Most liked sort PhiZ
 ## What is downloaded
 
 The game talks to `api.phi.zone` and `res.phizone.cn`, or to `phira.5wyxi.com` and its file host, directly: nothing
-goes through phigros.tools, which never serves a chart, a song or a picture of either. A chart lands in
+of a download goes through phigros.tools. A chart lands in
 `phigros++/phizone/<id>/` or `phigros++/phira/<id>/`:
 
 - `chart.json`: the chart as its site listed it, for the song list and to tell an update apart
@@ -68,9 +68,12 @@ since can't be checked, and its plays don't count.
 
 Charts that play the same (the same notes at the same times, fakes aside) share a leaderboard, whichever site or
 version they come from. phigros.tools keeps a chart's title, credits, level, the address of its cover on its site and
-a link to it, and the converted chart to judge with, which it never serves.
+a link to it, and what its own player shows a replay with: the converted chart, the song encoded again as Opus, the
+picture and the images the chart's lines show. A replay of a fan chart opens in that player like any other, unless
+the song couldn't be had from its site.
 
-A fan chart's plays show on its leaderboard, never on the player's page, in their RKS or in their stats. A chart
+A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays
+and activity of the player's page, never in their RKS or in their stats. A chart
 downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs.
 
 ## With other players

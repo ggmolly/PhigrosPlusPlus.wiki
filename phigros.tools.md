@@ -59,8 +59,8 @@ The trophy next to the chapter screen's settings shows the leaderboard without s
 a player's row opens their page.
 
 A play of a fan chart goes the same way to a leaderboard of its own, `GET /api/fancharts` listing them and
-`GET /api/fancharts/<the chart file's sha-512, or the leaderboard's id>` its plays, and nowhere else on the profile
-([[Fan charts]]).
+`GET /api/fancharts/<the chart file's sha-512, or the leaderboard's id>` its plays. The player's page lists it among its recent
+plays and activity, and no RKS counts it ([[Fan charts]]).
 
 The tab next to it lists the rooms players play charts together in ([[Rooms]]), which take a profile.
 
