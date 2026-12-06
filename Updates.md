@@ -31,9 +31,12 @@ Skip keeps that version out of the toasts, the Phigros++ tab still offers it.
 The Updates channel setting of the Phigros++ tab picks where updates come from. Stable follows GitHub's latest release,
 which is never a pre-release. Beta asks GitHub's API for the newest releases and takes the highest version, a beta
 (`1.1.0-beta.1`, published as a pre-release) or not: it's offered when it runs on this app and game, else the stable one
-is. A beta needing a newer app waits for its stable release, since the installer and phigros.tools only patch the game
-with stable ones. A version is never offered over a newer one already installed, so a player going back to Stable from a
-beta keeps it until a stable release passes it.
+is. A beta needing a newer app is offered too: its button opens the installer on its Beta channel (the game names its
+channel when it opens it), or on iOS phigros.tools' patch with `channel=beta`, which patches the game with that beta. A player going back to Stable from a beta is offered the stable release though it's older, warned that replays
+recorded on the beta may not open in it: a Lua beta is replaced by the stable bundle, written as it is (the C side
+refuses an older bundle from `check`, and checks it against the built-in one at the reload), or by the built-in one
+when the stable release is no newer, the downloaded bundle then removed. An app beta goes back through the installer,
+whose button then says "Go back to Phigros++ <version>".
 
 A downloaded bundle is `phigros++/bundle`, its Ed25519 signature first. The C side runs it only when the signature is
 the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one
@@ -47,8 +50,9 @@ the release before it's published. `scripts/release.sh --keygen` makes a new key
 `phigrospp/release.pub`. A new key needs a new app, since every build trusts the one it was built with.
 
 A release also carries `phigrospp.ios`, what [phigros.tools](https://phigros.tools/phigrospp?device=ios) patches the
-iOS game's IPA with ([[Development]]), signed like the bundle. phigros.tools keeps the latest release's, and the page
-checks the release key's signature before patching with it.
+iOS game's IPA with ([[Development]]), signed like the bundle. phigros.tools keeps the latest release's and the Beta
+channel's (`/ios/beta/phigrospp.ios`, the highest version among the newest releases), and the page checks the release
+key's signature before patching with it.
 
 On iOS, a game can only hook the methods its patch made room for (the names in the sources when it was patched). The
 version line ends with `hooks:<version>`, from `phigrospp/HOOKS`: a game patched with an older release is sent to
