@@ -51,8 +51,8 @@ songs and never reach the player's save.
 Re:PhiEdit (`.json`), PhiEditor (`.pec`) and official charts are read: `pec.lua` reads a PEC chart as RPE, `rpe.lua`
 turns RPE into the official chart format, a few lines at a time so the game keeps drawing. Eased events, event layers
 and parent lines are baked into linear events. What the official format can't say goes into the `.phc` as extras
-([[Custom charts]]): fake notes, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a
-colour, a size or a part of the screen.
+([[Custom charts]]): fake notes, a note's alpha, size, visible time and offset, a line's notes hidden while its alpha
+is below 0, and lines drawn as an image, a text, a colour, a size or a part of the screen.
 
 `web/src/fan/` is the same conversion for phigros.tools, which judges the replays with it: it must write the same
 chart, so neither changes alone.
