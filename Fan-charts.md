@@ -7,13 +7,19 @@ Legacy ([[Custom charts]]).
 The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen
 and in its song list, opens the browser. Its rows show each chart's song, charter, level and site, newest first.
 Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty,
-show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Tapping a row downloads the chart,
-then plays, updates or deletes it.
+show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Division picks one of Phira's:
+Regular, Troll, Plain or Visual, any but Regular listing Phira alone. Tapping a row downloads the chart, then plays,
+updates or deletes it.
+
+Fan charts aren't timed as carefully as the game's own, so Offset, a switch after Mirror in the chapter's song list,
+sets the selected chart's offset in milliseconds. It adds to the game's Chart Offset and works the same way, is lit
+while not 0, and stays through an update of the chart. Replays are judged on the chart's time, so it changes nothing
+to a leaderboard.
 
 With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both
 sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a
-toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of its
-regular division whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level
+toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of the
+division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level
 or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when
 several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither.
 
@@ -28,6 +34,7 @@ of a download goes through phigros.tools. A chart lands in
   played to a leaderboard
 - `<LEVEL>.phc`: the chart converted, its level being EZ, HD, IN, AT or SP (every other level shows as SP)
 - the images its lines are drawn with, under their own names
+- `offset`: the player's offset for it in milliseconds, once one was set
 - `music.<ext>`, `cover.jpg` and `blur.jpg`: its song and illustration. PhiZone's file host makes the two jpg, a
   Phira illustration is cut and blurred on the device (`phigrospp.jpg`)
 

@@ -851,7 +851,8 @@ end)
 ### `ui.switch(label, lit, fn)`
 
 A switch like the song list's Mirror one, after it and those already there: lit while `lit` says so, `fn` runs on
-a tap.
+a tap. `label` is its text, or a function giving it each frame. One that would reach the buttons left of Play
+starts a line under Mirror.
 ```lua
 local practice = setting("Practice", false)
 on("scene", function(name)
@@ -861,7 +862,7 @@ end)
 
 | Parameter | Type | |
 |---|---|---|
-| `label` | `string` |  |
+| `label` | `string\|fun(): string` |  |
 | `lit` | `fun(): boolean` |  |
 | `fn` | `fun()` |  |
 
