@@ -24,11 +24,19 @@ difficulty and modifiers, the chat under the players. Chat lines only go to the 
 passes them on without keeping them, and the site never gets them.
 
 Anyone adds charts to the room. Add chart hides the screen so the player can browse the game: playing a chart from
-the song list adds it to the room instead of starting it, at the level and with the modifiers picked there
-([[Modifiers]]). The room is on the first chart added and queues the others after it, 20 at most and 3 from one
+the song list, or from the maps of chapter 9, adds it to the room instead of starting it, at the level and with the
+modifiers picked there ([[Modifiers]]). On chapter 9's maps, where the room's screen doesn't show, a toast says it
+was added. The room is on the first chart added and queues the others after it, 20 at most and 3 from one
 player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or
-the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts and fan charts ([[Fan charts]]), not the songs of other custom
-chapters.
+the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place.
+Rooms play the game's own EZ, HD, IN and AT charts and fan charts ([[Fan charts]]), not the songs of other custom
+chapters. The game lists an AT of constant 0 for many songs that have none (Crave Wave's is one): it's no chart, and
+a room refuses it.
+
+Chapter 8's story swaps songs inside the song list's own start (`SongSelector.GameStart`): while it unlocks one,
+picking microwav plays Crave Wave and picking Cereris plays The Chariot ~REVIIVAL~, each until the hidden song is
+unlocked. A room adds the song picked, since the swap happens in the start it skips, so a player at that point of the
+story plays the hidden song while the room counts the one picked, and the others play the song picked.
 
 Everyone plays the room's chart their own way. A player's row shows the level and modifiers they play it with: as
 the chart was added, until they tap the level under the cover (which goes to the next level of the song they have
