@@ -1,7 +1,8 @@
 # Modifiers
 
 The song list has a **Modifiers** switch next to Mirror: it opens them, and the song then plays with the picked
-ones, like osu!'s mods. The picks stay until the game closes, and show over Play.
+ones, like osu!'s mods. Under the tiles, the last one picked that's still on says what it does. The picks stay until
+the game closes, and show over Play.
 
 | | Bit | Score | What it does |
 |---|---|---|---|

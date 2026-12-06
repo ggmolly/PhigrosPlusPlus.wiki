@@ -459,6 +459,16 @@ Pages over the song list are made of copies of its own parts, so they look and m
 | `on?` | `fun(): boolean` | lit while it returns true |
 | `note?` | `fun(): string` |  |
 
+### `ConfirmAbout`
+
+| Field | Type | |
+|---|---|---|
+| `icon?` | `Unity` | a Sprite |
+| `colour?` | `Colour` | the icon's |
+| `label?` | `string` |  |
+| `note?` | `string` | dimmed after the label |
+| `text?` | `string` | dimmed under the label, wrapped |
+
 ### `ConfirmOptions`
 
 | Field | Type | |
@@ -468,7 +478,7 @@ Pages over the song list are made of copies of its own parts, so they look and m
 | `yes?` | `string\|false` | false leaves only no |
 | `no?` | `string\|false` | false leaves only yes |
 | `danger?` | `boolean` | makes yes red |
-| `grid?` | `{ cells: (string\|ConfirmTile)[], columns: integer, height: number }` | aligned columns, one is centered |
+| `grid?` | `{ cells: (string\|ConfirmTile)[], columns: integer, height: number, about: (fun(): ConfirmAbout)? }` | aligned columns, one is centered. about, asked every frame, is drawn under them where no would be (no = false) |
 | `input?` | `string` | a text box's placeholder: its text is returned second |
 | `progress?` | `fun(): number, string` | a bar from 0 to 1 and its message, redrawn |
 | `done?` | `fun(yes: boolean, text: string?)` | gets the choice of a popup asked for outside of a coroutine |
