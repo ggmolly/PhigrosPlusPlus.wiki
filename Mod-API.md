@@ -1712,8 +1712,8 @@ end)
 
 ### `phigrospp.replay.chunk(from)`
 
-The frames of the song being played after the first `from`, as a replay of their own, and how many there are now
-(nil, from when none is new): a play streams with it, Rooms sends one twice a second.
+The frames of the song being played after the first `from`, as a replay of their own with their pauses, and how many
+there are now (nil, from when none is new): a play streams with it, Rooms sends one twice a second.
 ```lua
 local sent = 0
 every(0.5, function()
@@ -2031,6 +2031,37 @@ phigrospp.viewport()
 | Parameter | Type | |
 |---|---|---|
 | `rect?` | `number[]` |  |
+
+### `phigrospp.zoom(z?)`
+
+Draws the lines, notes and hits of the song being played `z` times smaller around the screen's middle, the score,
+pause button, background and touches as they are. Without one, or with 1, they're drawn as the game does again, as
+they are in the next song. A replay of a wider screen than the device's is watched zoomed out until it fits.
+```lua
+phigrospp.zoom(1.5)
+phigrospp.zoom()
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `z?` | `number` |  |
+
+### `phigrospp.drawn(x, y)`
+
+Where a point of the screen, as touches give it, shows on the stage once `phigrospp.zoom` drew it smaller: itself
+otherwise.
+```lua
+local x, y = phigrospp.drawn(touch.x, touch.y)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+Returns `number` (x)
+
+Returns `number` (y)
 
 ### `phigrospp.leave(scene?)`
 
