@@ -59,8 +59,8 @@ is below 0, and lines drawn as an image, a text, a colour, a size or a part of t
 chart, so neither changes alone.
 
 The device keeps no chart file to convert again, so a change to what the conversion writes bumps `CONVERTER`: a chart
-converted before shows Update, and Play asks to update it first, which downloads it again and converts it with the
-new one.
+converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which
+downloads it again and converts it with the new one.
 
 Still ignored: `isCover` 0, the controls by distance (`posControl`, `alphaControl`, `sizeControl`, `yControl`),
 `inclineEvents`, `paintEvents`, `gifEvents`, a note's own sound, tint and judge area, `useRpe170Speed`, and the
