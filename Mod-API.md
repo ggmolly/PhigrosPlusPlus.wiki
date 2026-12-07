@@ -1549,8 +1549,8 @@ phigrospp.hold(function(x, y) return playing() and phigrospp.pauseButton(x, y) e
 ### `phigrospp.fetch(method, url, body?, done?, timeout?)`
 
 An HTTP request, `timeout` in seconds (30, 0 for none, for big files). `status` is 0 when the server couldn't be
-reached. Without `done`, in a coroutine (a button's function, `ui.confirm`'s caller...), it waits and returns
-`status, body` instead.
+reached or the answer was cut. Without `done`, in a coroutine (a button's function, `ui.confirm`'s caller...), it
+waits and returns `status, body` instead.
 ```lua
 phigrospp.fetch("GET", "https://phigros.tools/api/releases", nil, function(status, body)
   if status ~= 200 then return toast("Offline") end
