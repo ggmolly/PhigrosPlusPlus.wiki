@@ -2961,7 +2961,8 @@ Returns `string?`
 
 ### `phigrospp.decode(path)`
 
-Decodes audio on a thread: `job:poll()` gives nothing until a `float[]`, channels and rate.
+Decodes audio on a thread: `job:poll()` gives nothing until a `float[]`, channels and rate, `job:cancel()` stops it
+when its audio isn't wanted any more.
 ```lua
 local job = phigrospp.decode(phigrospp.dir() .. "tap.ogg")
 local stop
@@ -2977,7 +2978,7 @@ end)
 |---|---|---|
 | `path` | `string` |  |
 
-Returns `{ poll: fun(self): (Unity?, integer, integer) }`
+Returns `{ poll: fun(self): (Unity?, integer, integer), cancel: fun(self) }`
 
 ### `phigrospp.version`
 
