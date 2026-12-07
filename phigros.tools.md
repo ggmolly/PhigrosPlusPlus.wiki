@@ -69,4 +69,5 @@ key: install only mods you trust.
 
 The official custom charts are served from `phigros.tools/chapters/<code>/` (`web/server/routes/chapters/`): a signed
 manifest, the Opus music, the covers and the `.phc` charts, published by `web/scripts/publish-charts.ts` into the
-server's `data/chapters/` without a deploy ([[Custom charts]]).
+server's `data/chapters/` without a deploy ([[Custom charts]]). The site's chart list shows their songs too, tagged
+Custom, and they never count in RKS.
