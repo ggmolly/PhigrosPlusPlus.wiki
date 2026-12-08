@@ -4,8 +4,10 @@ Every play is recorded to `phigros++/replays/<song id>.<difficulty>/<unix time>.
 game's other clocks (see `phigrospp/lua/replayfile.lua`). A play with [[Modifiers]] is a version 6 file, whose header
 ends with their bits and Random's seed and whose signature starts with `phigros++ replay v6`. A play of a chart that
 says where it's from ([[Fan charts]]) is a version 7 file: its header goes on with the site, the chart's id there and
-the SHA-512 of its file, which phigros.tools judges it against. Any other play stays a
-version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play
+the SHA-512 of its file, which phigros.tools judges it against. A play while a mod dresses the game through `skin` or
+`hitsound` ([[Mod API]]) is a version 8 file: its header ends with each of those mods (`owner/name@version` once
+installed, `mods/<name>` otherwise) and what it dresses, which a replay's page on phigros.tools shows. Any other play
+stays a version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play
 button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's
 result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame
 is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time, and a

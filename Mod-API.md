@@ -2563,6 +2563,11 @@ hitsound("flick", "flick.wav")
 | `kind` | `"tap"\|"drag"\|"flick"` |  |
 | `file` | `string` |  |
 
+### `skin`
+
+How the game looks. A replay names each mod that calls `skin` or `hitsound` (`owner/name@version` once installed)
+and what it changes, and its page on phigros.tools shows them.
+
 ### `skin.note(kind, source)`
 
 A note's picture, scaled to fit inside the game's note (a hold's body is as wide and stretched over the hold), or

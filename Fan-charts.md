@@ -88,6 +88,9 @@ A fan chart's plays show on its leaderboard and, with their charter and site und
 and activity of the player's page, never in their RKS or in their stats. A chart
 downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs.
 
+The charts of the official custom chapters ([[Custom charts]]) rank the same way, their site being phigros.tools
+itself (`phigrospp`): their leaderboards are on their songs' pages there rather than under Fan charts.
+
 ## With other players
 
 Fan charts are queued in rooms, show to friends while they're played and can be watched, sent as challenges and

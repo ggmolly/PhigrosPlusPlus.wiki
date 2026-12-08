@@ -43,7 +43,8 @@ chapter{
   images being files of the song's folder named by the extras. Fake notes count for nothing: not in the score, the
   combo or a replay.
 - A level with `source = { site = "phira", id = "41412", hash = "<sha-512 hex of the chart's file there>" }` is a
-  chart of PhiZone (`phizone`) or Phira: its replays go to its leaderboard on phigros.tools ([[Fan charts]]).
+  chart of PhiZone (`phizone`) or Phira: its replays go to its leaderboard on phigros.tools ([[Fan charts]]). The
+  official chapters' levels say `site = "phigrospp"`, their chart's path on phigros.tools being its id.
   `phigrospp.charts.source(id, level)` reads it back.
 - Music is Opus in WebM or Ogg Vorbis, which Phigros++ decodes itself, or anything else the device plays.
   phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
@@ -90,6 +91,6 @@ Phigros++ update.
 
 A chapter is published from `web/` with `bun scripts/publish-charts.ts <folder>`. The folder has a `chapter.json` in the
 format above, pointing at the `.phc` charts, any music ffmpeg reads and any cover image. The script checks the credits
-and decodes every chart. It encodes the music to Opus, makes the JPEG covers, hashes everything and signs the manifest,
-then sends it to `data/chapters/<code>/` on the server, which serves it without a deploy. `--local` stops before
-sending, and `--keygen` makes the charts key.
+and decodes every chart. It encodes the music to Opus, makes the JPEG covers, hashes everything, gives each level its
+`source` so its plays rank on the song's page, and signs the manifest, then sends it to `data/chapters/<code>/` on the
+server, which serves it without a deploy. `--local` stops before sending, and `--keygen` makes the charts key.
