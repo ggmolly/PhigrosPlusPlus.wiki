@@ -124,7 +124,8 @@ A second device of the same player takes the place of the first, which stays out
 
 Who asked whom is kept in the server's database (`friends`: a row per request, two players are friends once both
 asked), and so are the challenges until they expire (`challenges`: who sent which replay to whom, in `replay` or in `fan` for a fan chart's, whether they heard
-of it, and the score that settled it). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a
+of it, and the score that settled it). Who is online, what they play and their streams live in its memory (a restart
+hands them to the next server through Dragonfly, as if every game had dropped its connection), and so does whose replays they hear of: a
 best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through
 the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears, and settles the
 challenges a play beats or falls short of (`server/challenges.ts`).

@@ -58,7 +58,9 @@ say what each means), `web/src/editor-link.ts` is the browser's client, which `l
 them changes alone. The server greets with a nonce, which the game signs with the profile's key (`phigros.tools editor
 v1\0` before it). A connection that drops is made again after 1 second, twice as long each time up to 30 seconds.
 
-The server keeps, per profile, one game, up to 8 windows, a PIN asked and a pair, all in memory. Once paired and both
+The server keeps, per profile, one game, up to 8 windows, a PIN asked and a pair, all in memory: a restart hands the
+seats and the pair to the next server through Dragonfly for a minute, as if both ends had dropped their connection,
+and takes back a PIN being asked. Once paired and both
 connected (`linked`), it relays what an end says to the other without reading it, and only stamps `n` on edits.
 
 | From an end | |
