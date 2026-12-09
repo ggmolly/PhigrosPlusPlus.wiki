@@ -28,9 +28,11 @@ comes online or leaves" and "Tell me when someone beats my best" (below).
 A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is
 online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take
 back. Under it are the challenges still open, sent and received, each with its score, chart and modifiers and a Watch
-button opening its replay (`POST /api/challenges`). Another player's page offers to add them, or says what they already are. The browser signs these requests with
-its own key, as it does for Devices (`POST`, `PUT` and `DELETE /api/friendships`), under the same limits as the game,
-and the games of both players hear of each change at once. A browser is not a game: it never shows online, and
+button opening its replay. Another player's page offers to add them, or says what they already are. The browser reads both
+lists (`GET /api/friendships` and `GET /api/challenges`) with its session cookie and they update by themselves when a friend
+comes online, leaves or starts a play, or a challenge is sent or settled. It signs its changes with its own key, as it does for
+Devices (`PUT` and `DELETE /api/friendships`), under the same limits as the game, and the games of both players hear of each
+change at once. A browser is not a game: it never shows online, and
 watching a friend's play is in the game only.
 
 ## Toasts
