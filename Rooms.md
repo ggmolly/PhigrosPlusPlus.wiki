@@ -120,6 +120,7 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | `frames` | A `player` id and their `data`, to those who follow them |
 | `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `queue` (it's full), `elsewhere`, `no-profile` or `auth` |
 
-Rooms live in the server's memory: restarting it closes them. The matches of rooms without a password are kept in
+Rooms live in the server's memory: a restart hands them to the next server through Dragonfly, games reconnect to their
+seats and matches go on, only a crash closes them. The matches of rooms without a password are kept in
 its database (`matches`, `match_plays`), which is what the room's page and its link previews show. A match on a fan
 chart isn't kept, and the room's page shows its scores without its plays: the site never has a fan chart to draw.
