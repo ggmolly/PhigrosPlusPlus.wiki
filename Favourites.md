@@ -34,8 +34,9 @@ profile's. Nothing of this touches the player's save.
 ## On phigros.tools
 
 A browser signed in to the profile has a star on each song's page (`/charts/<id>`), and a Favourites switch among the
-filters of the chart list (`/charts`) that keeps only the starred songs. It signs the same requests with its own key,
-as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it, and a starred fan chart stays
+filters of the chart list (`/charts`) that keeps only the starred songs. It signs its changes with its own key, as it
+does for Friends, and reads the list with its session cookie (`GET /api/favourites`), which updates by itself when a
+game or another browser stars a song. A song starred in a newer game than the site knows waits there until the site has it, and a starred fan chart stays
 on the profile without showing on the site, which lists the game's own songs: the game's page lists it on every
 device that has downloaded it. The
 server keeps a profile's favourites in its database (`web/server/favourites.ts`), 1000 at most, and takes 200 changes
