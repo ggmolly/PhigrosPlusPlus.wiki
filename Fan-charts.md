@@ -67,10 +67,11 @@ The device keeps no chart file to convert again, so a change to what the convers
 converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which
 downloads it again and converts it with the new one.
 
-The shaders of `extra.json`, Phira's presets as well as the chart's own GLSL, are drawn on Android over each frame
-right before it shows, as Phira draws them. Those Phira keeps under the HUD cover it too, over the play area only
-(the game has no point between its HUD and the rest to draw at), and a shader the phone can't compile is left out. iOS
-draws none, as Metal runs no GLSL. Chart effects, in the Phigros++ settings, turns them off.
+The shaders of `extra.json`, Phira's presets as well as the chart's own GLSL, are drawn over each frame right before
+it shows, as Phira draws them. Those Phira keeps under the HUD cover it too, over the play area only (the game has no
+point between its HUD and the rest to draw at), and a shader the phone can't compile is left out. Metal takes no GLSL,
+so on iOS the game turns each shader into MSL itself as the level starts (with glslang and SPIRV-Cross). Chart effects,
+in the Phigros++ settings, turns them off.
 
 Still ignored: `paintEvents` (a line with them draws nothing), a play area wider than 16:9, and Phira's
 `unlockVideo`.
