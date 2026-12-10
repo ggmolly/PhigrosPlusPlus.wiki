@@ -33,15 +33,16 @@ of a download goes through phigros.tools. A chart lands in
 - `sha512`: the SHA-512 of the chart's file as its site published it (the `.pez` for Phira), which names what was
   played to a leaderboard
 - `<LEVEL>.phc`: the chart converted, its level being EZ, HD, IN, AT or SP (every other level shows as SP)
-- the images its lines are drawn with, under their own names
+- the files its chart names, under their own names: the images and GIFs its lines are drawn with, its notes' hit
+  sounds, its videos and its shaders
 - `offset`: the player's offset for it in milliseconds, once one was set
 - `converter`: the version of the conversion that made the `.phc` (`CONVERTER` in `library.lua`, 1 when missing)
 - `music.<ext>`, `cover.jpg` and `blur.jpg`: its song and illustration. PhiZone's file host makes the two jpg, a
   Phira illustration is cut and blurred on the device (`phigrospp.jpg`)
 
 A Phira chart is a `.pez`, a zip: its `info.yml` (or `info.txt`) names the chart, the song and the illustration, and
-only those and the lines' images are unpacked, by `phigrospp.unzip`. Phira's thumbnails are WebP, which the system
-reads for the game (`phigrospp.webp`).
+only those and the files the chart names are unpacked, by `phigrospp.unzip`. Phira's thumbnails are WebP, which the
+system reads for the game (`phigrospp.webp`).
 
 Files are written in `<id>.part/` first and moved in place once all are there, so a cancelled or failed download
 leaves nothing behind. Deleting a chart deletes its folder, not its records, which stay with Phigros++'s custom
@@ -52,8 +53,12 @@ songs and never reach the player's save.
 Re:PhiEdit (`.json`), PhiEditor (`.pec`) and official charts are read: `pec.lua` reads a PEC chart as RPE, `rpe.lua`
 turns RPE into the official chart format, a few lines at a time so the game keeps drawing. Eased events, event layers
 and parent lines are baked into linear events. What the official format can't say goes into the `.phc` as extras
-([[Custom charts]]): fake notes, a note's alpha, size, visible time and offset, a line's notes hidden while its alpha
-is below 0, and lines drawn as an image, a text, a colour, a size or a part of the screen.
+([[Custom charts]]): fake notes, a note's alpha, size, visible time, offset, tint, hit sound and judge area, a line's
+notes hidden while its alpha is below 0 or drawn under it (`isCover` 0), the controls by distance (`posControl`,
+`alphaControl`, `sizeControl`, `yControl`), `inclineEvents`, lines drawn as an image, a GIF, a text, a colour, a size
+or a part of the screen, and the chart's own dim, play area (black bars on a wider screen), videos behind its lines
+and shaders (`extra.json`). A file the chart names that its `.pez` lacks is left out, and an `extra.json` that can't
+be read or names a shader Phira doesn't have refuses the chart, as Phira does.
 
 `web/src/fan/` is the same conversion for phigros.tools, which judges the replays with it: it must write the same
 chart, so neither changes alone.
@@ -62,9 +67,13 @@ The device keeps no chart file to convert again, so a change to what the convers
 converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which
 downloads it again and converts it with the new one.
 
-Still ignored: `isCover` 0, the controls by distance (`posControl`, `alphaControl`, `sizeControl`, `yControl`),
-`inclineEvents`, `paintEvents`, `gifEvents`, a note's own sound, tint and judge area, `useRpe170Speed`, and the
-shaders and videos of `extra.json`.
+The shaders of `extra.json`, Phira's presets as well as the chart's own GLSL, are drawn on Android over each frame
+right before it shows, as Phira draws them. Those Phira keeps under the HUD cover it too, over the play area only
+(the game has no point between its HUD and the rest to draw at), and a shader the phone can't compile is left out. iOS
+draws none, as Metal runs no GLSL. Chart effects, in the Phigros++ settings, turns them off.
+
+Still ignored: `paintEvents` (a line with them draws nothing), a play area wider than 16:9, and Phira's
+`unlockVideo`.
 
 ## Leaderboards
 
