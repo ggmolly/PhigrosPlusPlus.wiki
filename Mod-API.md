@@ -2766,19 +2766,6 @@ print(il2cpp.unbytes(CS.System.Text.Encoding.UTF8:GetBytes("hi!"))) --> hi!
 
 Returns `string`
 
-### `il2cpp.gc(on)`
-
-Stops the game's garbage collector, or starts it again with a collection (the core stops it during songs).
-```lua
-il2cpp.gc(false) -- no hitch while this runs
-build()
-il2cpp.gc(true)
-```
-
-| Parameter | Type | |
-|---|---|---|
-| `on` | `boolean` |  |
-
 ### `phigrospp.hex(s)`
 
 Bytes as lowercase hex.
