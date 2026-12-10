@@ -55,10 +55,11 @@ turns RPE into the official chart format, a few lines at a time so the game keep
 and parent lines are baked into linear events. What the official format can't say goes into the `.phc` as extras
 ([[Custom charts]]): fake notes, a note's alpha, size, visible time, offset, tint, hit sound and judge area, a line's
 notes hidden while its alpha is below 0 or drawn under it (`isCover` 0), the controls by distance (`posControl`,
-`alphaControl`, `sizeControl`, `yControl`), `inclineEvents`, lines drawn as an image, a GIF, a text, a colour, a size
-or a part of the screen, and the chart's own dim, play area (black bars on a wider screen), videos behind its lines
-and shaders (`extra.json`). A file the chart names that its `.pez` lacks is left out, and an `extra.json` that can't
-be read or names a shader Phira doesn't have refuses the chart, as Phira does.
+`alphaControl`, `sizeControl`, `yControl`), `inclineEvents`, lines drawn as an image, a GIF, a text, a colour, a size,
+a part of the screen or Phira's brush (`paintEvents`, a trail of discs left where the line goes), and the chart's own
+dim, play area (black bars on a wider screen), videos behind its lines and shaders (`extra.json`). A file the chart
+names that its `.pez` lacks is left out, and an `extra.json` that can't be read or names a shader Phira doesn't have
+refuses the chart, as Phira does.
 
 `web/src/fan/` is the same conversion for phigros.tools, which judges the replays with it: it must write the same
 chart, so neither changes alone.
@@ -73,8 +74,7 @@ point between its HUD and the rest to draw at), and a shader the phone can't com
 so on iOS the game turns each shader into MSL itself as the level starts (with glslang and SPIRV-Cross). Chart effects,
 in the Phigros++ settings, turns them off.
 
-Still ignored: `paintEvents` (a line with them draws nothing), a play area wider than 16:9, and Phira's
-`unlockVideo`.
+Still ignored: a play area wider than 16:9 and Phira's `unlockVideo`.
 
 ## Leaderboards
 
