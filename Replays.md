@@ -1,8 +1,9 @@
 # Replays
 
 Every play is recorded to `phigros++/replays/<song id>.<difficulty>/<unix time>.pigeon`, with its pauses and the
-game's other clocks (see `phigrospp/lua/replayfile.lua`). A play with [[Modifiers]] is a version 6 file, whose header
-ends with their bits and Random's seed and whose signature starts with `phigros++ replay v6`. A play of a chart that
+game's other clocks, in the format of coo's `src/replay/` (`phigrospp.replayfile`, [[Development]]). A play with
+[[Modifiers]] is a version 6 file, whose header ends with their bits and Random's seed and whose signature starts with
+`phigros++ replay v6`. A play of a chart that
 says where it's from ([[Fan charts]]) is a version 7 file: its header goes on with the site, the chart's id there and
 the SHA-512 of its file, which phigros.tools judges it against. A play while a mod dresses the game through `skin` or
 `hitsound` ([[Mod API]]) is a version 8 file: its header ends with each of those mods (`owner/name@version` once

@@ -36,11 +36,12 @@ chapter{
 - SP is for April Fools charts like the game's own: it needs no difficulty and shows "?" as its level
   (`SP = { charter = "Me" }`). Give it as the song's only level, as the game did.
 - Charts are `.phc` files, the lossless format the chart-codec repo encodes from the game's chart json
-  (`formatVersion` 1 or 3). Phigros++ decodes them in memory when a level starts.
+  (`formatVersion` 1 or 3). Phigros++ decodes them in memory when a level starts, with coo's `src/phc/`.
 - A `.phc` can carry extras, what community charts say past the official format (chart-codec's README): notes that
   are never judged, a note's alpha, size, visible time and offset, times a line's notes aren't drawn, and lines drawn
-  as an image, a text, a colour, a size or a part of the screen. The game plays them (`phigrospp/lua/extras.lua`), the
-  images being files of the song's folder named by the extras. Fake notes count for nothing: not in the score, the
+  as an image, a text, a colour, a size or a part of the screen. The game plays them (`phigrospp/lua/extras.lua`, on
+  the stage coo's `src/chart/` makes of them, as phigros.tools' player does), the images being files of the song's
+  folder named by the extras. Fake notes count for nothing: not in the score, the
   combo or a replay.
 - A level with `source = { site = "phira", id = "41412", hash = "<sha-512 hex of the chart's file there>" }` is a
   chart of PhiZone (`phizone`) or Phira: its replays go to its leaderboard on phigros.tools ([[Fan charts]]). The

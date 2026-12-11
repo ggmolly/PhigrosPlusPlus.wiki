@@ -3,8 +3,8 @@
 The chart editor makes charts for any song file, in the game and on phigros.tools, and keeps one project the same on
 both when they're paired. It's a built-in mod (`mods/editor/`): `projects.lua` keeps the projects, `screen.lua` draws
 the editing screen, `link.lua` talks to the browser and `pair.lua` draws the pairing panel. A project is the same
-document in the game and in the browser (`model.lua` is a port of `web/src/editor/project.ts`), baked into a chart by
-`bake.lua` as the browser bakes it.
+document in the game and in the browser: coo's `src/editor/` holds it, its gestures, its undo history and its bake
+into a chart, which the game calls as `phigrospp.editor` and the browser as WebAssembly ([[Development]]).
 
 ## In the game
 

@@ -50,9 +50,10 @@ songs and never reach the player's save.
 
 ## Conversion
 
-Re:PhiEdit (`.json`), PhiEditor (`.pec`) and official charts are read: `pec.lua` reads a PEC chart as RPE, `rpe.lua`
-turns RPE into the official chart format, a few lines at a time so the game keeps drawing. Eased events, event layers
-and parent lines are baked into linear events. What the official format can't say goes into the `.phc` as extras
+Re:PhiEdit (`.json`), PhiEditor (`.pec`) and official charts are read by coo's `src/fan/` (`phigrospp.fan.convert`),
+which reads a PEC chart as RPE and turns RPE into the official chart format. The conversion holds the game until
+it's done, seconds for the largest charts, so the download's dialog says "Converting the chart" first. Eased events,
+event layers and parent lines are baked into linear events. What the official format can't say goes into the `.phc` as extras
 ([[Custom charts]]): fake notes, a note's alpha, size, visible time, offset, tint, hit sound and judge area, a line's
 notes hidden while its alpha is below 0 or drawn under it (`isCover` 0), the controls by distance (`posControl`,
 `alphaControl`, `sizeControl`, `yControl`), `inclineEvents`, lines drawn as an image, a GIF, a text, a colour, a size,
@@ -61,8 +62,8 @@ dim, play area (black bars on a wider screen), videos behind its lines and shade
 names that its `.pez` lacks is left out, and an `extra.json` that can't be read or names a shader Phira doesn't have
 refuses the chart, as Phira does.
 
-`web/src/fan/` is the same conversion for phigros.tools, which judges the replays with it: it must write the same
-chart, so neither changes alone.
+phigros.tools converts with the same code, coo's WebAssembly, and judges the replays with it, so the game and the site
+always write the same chart.
 
 The device keeps no chart file to convert again, so a change to what the conversion writes bumps `CONVERTER`: a chart
 converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which
@@ -85,8 +86,8 @@ are listed with the device's replays and watched like any replay ([[Replays]]).
 With sync and Upload replays on ([[phigros.tools]]), a play without [[Modifiers]] that none of the player's replays
 of the same chart file beats sends its replay, which names the site, the chart's id there and the file's SHA-512.
 The server downloads that chart from its site the first time it sees it, checks the hash, converts it and plays the
-replay back with the game's own judge: only a play it finds the same counts. A chart its site changed or removed
-since can't be checked, and its plays don't count.
+replay back with coo's judge (`src/judge/`, the game's own statement by statement): only a play it finds the same
+counts. A chart its site changed or removed since can't be checked, and its plays don't count.
 
 Charts that play the same (the same notes at the same times, fakes aside) share a leaderboard, whichever site or
 version they come from. phigros.tools keeps a chart's title, credits, level, the address of its cover on its site and

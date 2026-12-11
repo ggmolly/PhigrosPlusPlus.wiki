@@ -32,8 +32,10 @@ the grade stays the score's.
 
 ## The rules, shared with phigros.tools
 
-`phigrospp/lua/modifiers.lua` and `mods/modifiers.lua` in the game, `src/modifiers.ts` on the site: a rule changes in
-both or in neither, since the site only counts a replay whose touches give the recorded result.
+The rules are written once, in coo's `src/rules.zig`: phigros.tools judges a replay with them, and the game takes from
+them (`phigrospp.rules`) the list, the totals and Random's lanes. What they do to a play is done in the game by
+`phigrospp/lua/modifiers.lua` and `mods/modifiers.lua`, which change with `src/rules.zig` or not at all, since the site
+only counts a replay whose touches give the recorded result.
 
 - **Windows** are written to `JudgeControl`'s right after `ProgressControl.Update`, which sets the game's own every
   frame. What the game derives from them follows (a tap's reach and miss, a flick's 1.75 perfect windows, a hold's

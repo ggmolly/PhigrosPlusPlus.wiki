@@ -17,9 +17,16 @@
 | `make ipa` | Patches the game's IPA into `build/Phigros++.ipa` (see below) |
 | `make ios-logs` | Follows the iPhone's log with `idevicesyslog` |
 
-Clone with `--recursive` for the submodules in `vendor/` (Lua, Opus, Dobby). `APKS=../apks/<version>` picks the game version to build from. A
+Clone with `--recursive` for the submodules in `vendor/` (Lua, Opus, libogg, Tremor, Dobby, glslang and SPIRV-Cross),
+next to coo in `vendor/coo`. `APKS=../apks/<version>` picks the game version to build from. A
 local `examples/` folder (in `.git/info/exclude`) holds mods showing the API, like the UI gallery: `make push` sends
 them along, they never ship.
+
+The library is Zig (`phigrospp/*.zig`, `log.c` aside), built by `zig build` from `scripts/build-lib.sh`. What the game
+shares with phigros.tools is coo (`vendor/coo`): the `.phc` charts, the replay files, the modifiers' rules, the judge,
+the fan chart conversion and the chart editor's documents, written once. The game calls it as `phigrospp.phc`,
+`phigrospp.replayfile`, `phigrospp.rules`, `phigrospp.fan`, `phigrospp.chart` and `phigrospp.editor`, the site as
+WebAssembly through coo's `ts/`, so a change there changes both.
 
 ## iOS
 
