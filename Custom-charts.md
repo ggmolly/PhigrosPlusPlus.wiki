@@ -79,9 +79,10 @@ With a `key`, the manifest must be signed. `<url>.sig` is the 64 byte Ed25519 si
 `"phigros++ charts v1\0" .. manifest`, and every file the manifest uses must be hashed. A manifest that isn't signed
 by the key is ignored. Without a key, anyone who can change the files can change the chapter.
 
-Files are downloaded once into `phigros++/charts/<code>_<title>_<artist>/`. The covers come when the song list shows
-them, the music and the charts when a song is picked. Play waits for them under a progress bar. The last good manifest
-is kept, so the chapter shows offline and as soon as the game starts.
+Files are downloaded once into `phigros++/charts/<code>_<title>_<artist>/`, and again when the manifest gives one
+another hash (a chart fixed since). The covers come when the song list shows them, the music and the charts when a song
+is picked. Play waits for them under a progress bar. The last good manifest is kept, so the chapter shows offline and
+as soon as the game starts.
 
 ## The official charts
 
