@@ -1,7 +1,9 @@
 # phigros.tools
 
 Sync is off until the player turns on "Sync to phigros.tools", on the game settings' Profile page, above its TapTap
-login. Phigros++ then draws 16 random bytes: the player's key on phigros.tools. They are hashed (SHA-512) into an Ed25519 key and shown
+login. It first asks whether the player already has a profile (made on phigros.tools or another device): Sign in opens
+Sign in to my profile, so a player doesn't end up with two. Otherwise Phigros++ draws 16 random bytes: the player's
+key on phigros.tools. They are hashed (SHA-512) into an Ed25519 key and shown
 in a dialog as 16 words of [`phigrospp/words.txt`](https://github.com/ggmolly/PhigrosPlusPlus/blob/main/phigrospp/words.txt), one per byte: they are the password that
 brings the profile to another device. Once the player says they saved them, the key is registered and kept in the
 app's private folder (`phigros++.identity`), which no other app can read. The site reads the same word list.
