@@ -7,7 +7,7 @@ the game closes, and show over Play.
 | | Bit | Score | What it does |
 |---|---|---|---|
 | EZ Easy | 2 | ×0.50 | perfect, good and bad windows of 112, 252 and 308 ms |
-| HR Hard Rock | 16 | ×1.06 | windows of 57, 129 and 157 ms |
+| HR Hard Rock | 16 | ×1.06 | Challenge Mode's windows: 40, 90 and 140 ms, plus half the average of the last 10 frame times |
 | HT Half Time | 256 | ×0.30 | the song at 0.75×, its pitch following |
 | NC Nightcore | 512 | ×1.12 | the song at 1.25×, its pitch following, with drums |
 | HD Hidden | 8 | ×1.06 | notes fade out as they reach their line |
