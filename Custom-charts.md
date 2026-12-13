@@ -47,6 +47,10 @@ chapter{
   chart of PhiZone (`phizone`) or Phira: its replays go to its leaderboard on phigros.tools ([[Fan charts]]). The
   official chapters' levels say `site = "phigrospp"`, their chart's path on phigros.tools being its id.
   `phigrospp.charts.source(id, level)` reads it back.
+- A chapter with `boards = true` ranks its plays on phigros.tools without a site: before a chart's first replay the
+  game sends its `.phc` (never its song or cover), which the server judges replays on and never serves. Its
+  leaderboard shows in the game at once, and on phigros.tools, where it pays points, once an admin showed it. A
+  `private` chapter can't have boards.
 - Music is Opus in WebM or Ogg Vorbis, which Phigros++ decodes itself, or anything else the device plays.
   phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png.
 - `code` must be unique: it's in the save keys Phigros++ keeps out of the save (`NowSong<code>`), so pick a name and not

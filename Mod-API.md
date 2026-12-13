@@ -2419,6 +2419,8 @@ Cosmetics take files next to the mod's file. They change how the chart looks, ne
 A chapter of new songs ([[Custom charts]]): `{ code =, title =, cover =, songs = {...} }`, or one described by a
 manifest at a url, signed by the key: `{ url =, key = }`. Paths are next to the mod unless absolute. A song's `id`
 stays the same when its title changes. A `private` chapter's plays are never told to anyone (friends, phigros.tools).
+A chapter with `boards = true` ranks its plays on phigros.tools, which gets each chart's `.phc` (never its song or
+cover) to judge them: its board shows in the game at once, and on the site once an admin showed it.
 `songs` may be empty: the card still shows, and tapping it runs `empty` (in a coroutine) instead of opening a
 song list.
 
@@ -2452,7 +2454,8 @@ end }
 ### `phigrospp.charts.source(id, level)`
 
 Where a level's chart is from when its chapter says so with `source` ([[Fan charts]]): the site, the chart's id
-there and the sha-512 (hex) of its file as published. Its plays rank on its leaderboard of phigros.tools.
+there and the sha-512 (hex) of its file as published. Its plays rank on its leaderboard of phigros.tools. A chart of
+a chapter with `boards = true` is its own source: site `file`, its id and hash both the sha-512 of its file.
 ```lua
 local source = phigrospp.charts.source("phira-41412", "IN")
 print(source.site, source.id) --> phira	41412
@@ -2464,6 +2467,20 @@ print(source.site, source.id) --> phira	41412
 | `level` | `Difficulty` |  |
 
 Returns `{ site: string, id: string, hash: string }?`
+
+### `phigrospp.charts.publish(id, level, done)`
+
+Sends the chart of a chapter with `boards = true` to phigros.tools, which judges its replays on it. Phigros++ does it
+when phigros.tools asks for it before the chart's first replay.
+```lua
+phigrospp.charts.publish("MyPack_Song_Composer", "IN", function(status) print(status) end) --> 200
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `id` | `string` |  |
+| `level` | `Difficulty` |  |
+| `done` | `fun(status: integer, body: string)` |  |
 
 ### `phigrospp.charts.has(id, level, hash?)`
 
