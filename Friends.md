@@ -60,6 +60,13 @@ tells the server its choice. Nothing is kept for a player whose game is closed, 
 song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to
 their friends.
 
+## Your points
+
+The friends' socket also brings the player's points on phigros.tools and their rank by them ([[phigros.tools]]),
+which the Profile tab of the settings shows under the RKS. When a verified replay or the records of an uploaded save
+raise them, the result screen counts the rise up under the score ("+1,052 points · #5 → #1"). A rise heard once the
+result screen is left, or in a menu, is a toast instead, louder for a climb in rank or the first place.
+
 ## Challenges
 
 A player challenges a friend to beat one of their replays. The result screen of a play whose replay goes to
@@ -114,7 +121,8 @@ A second device of the same player takes the place of the first, which stays out
 
 | From the server | |
 |---|---|
-| `hello`, `welcome` | The nonce to sign, then the player the key is and whether their play is still known |
+| `hello`, `welcome` | The nonce to sign, then the player the key is, whether their play is still known, their `points` and their `rank` by them (null when unlisted or without points) |
+| `points` | The player's `points` and `rank` moved, as in `welcome` |
 | `friends` | The whole list at each change: each `player`, their `state` (`friend`, `incoming`, `outgoing`), and for a friend who shows whether they're `online`, what they're `playing`, whether it can be watched (`watch`) and the `room` without a password they sit in (`id`, `name`) |
 | `frames` | A `player` id and their `data`, to those who follow them |
 | `invite` | The `player` inviting, the `room`'s id and its `name` |
@@ -129,5 +137,6 @@ asked), and so are the challenges until they expire (`challenges`: who sent whic
 of it, and the score that settled it). Who is online, what they play and their streams live in its memory (a restart
 hands them to the next server through Dragonfly, as if every game had dropped its connection), and so does whose replays they hear of: a
 best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through
-the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears, and settles the
+the broker's live events (`server/worker.ts`, `server/live.ts`), which no page of the site hears, as it does whose
+points moved, and settles the
 challenges a play beats or falls short of (`server/challenges.ts`).
