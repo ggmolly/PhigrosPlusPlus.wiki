@@ -99,8 +99,9 @@ A fan chart's plays show on its leaderboard and, with their charter and site und
 and activity of the player's page, never in their RKS or in their stats. They count in the player's points, the
 second ranking of phigros.tools: every best on the game's charts and on fan charts, each valued like an RKS chart
 (`chartRks(accuracy, worth)`), the best first, each next one 0.95 of the one before, times 100. A fan chart's worth is
-computed from its notes on the scale of the game's constants, whatever its site says, so charts with the same notes
-but other lines may be worth differently. Nostalgia's charts are worth nothing. A chart
+computed from its notes on the scale of the game's constants, whatever its site says, and 18 at most like the hardest
+official chart, so charts with the same notes but other lines may be worth differently. Nostalgia's charts are worth
+nothing. A chart
 downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs.
 
 The charts of the official custom chapters ([[Custom charts]]) rank the same way, their site being phigros.tools
