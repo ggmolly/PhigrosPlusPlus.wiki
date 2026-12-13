@@ -122,7 +122,7 @@ A second device of the same player takes the place of the first, which stays out
 | From the server | |
 |---|---|
 | `hello`, `welcome` | The nonce to sign, then the player the key is, whether their play is still known, their `points` and their `rank` by them (null when unlisted or without points) |
-| `points` | The player's `points` and `rank` moved, as in `welcome` |
+| `points` | The player's `points` and `rank` moved, as in `welcome`, to a game of `protocol` 2 or more |
 | `friends` | The whole list at each change: each `player`, their `state` (`friend`, `incoming`, `outgoing`), and for a friend who shows whether they're `online`, what they're `playing`, whether it can be watched (`watch`) and the `room` without a password they sit in (`id`, `name`) |
 | `frames` | A `player` id and their `data`, to those who follow them |
 | `invite` | The `player` inviting, the `room`'s id and its `name` |
