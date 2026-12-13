@@ -97,7 +97,8 @@ the song couldn't be had from its site.
 
 A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays
 and activity of the player's page, never in their RKS or in their stats. They count in the player's points, the
-second ranking of phigros.tools: every best on the game's charts and on fan charts, each valued like an RKS chart
+second ranking of phigros.tools: every best on the game's charts and on fan charts, with
+[modifiers](Modifiers#what-a-play-with-modifiers-counts-for) or without, each chart once and valued like an RKS chart
 (`chartRks(accuracy, worth)`), the best first, each next one 0.95 of the one before, times 100. A fan chart's worth is
 computed from its notes on the scale of the game's constants, whatever its site says, and 18 at most like the hardest
 official chart, so charts with the same notes but other lines may be worth differently. Nostalgia's charts are worth

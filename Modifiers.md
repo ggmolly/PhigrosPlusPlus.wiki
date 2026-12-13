@@ -24,7 +24,13 @@ with effects of their own (they save from inside the song) play without modifier
 Nothing in the game: its result screen saves nothing, like a replay's, so the save and the records stay what the game
 itself can give. Its replay is kept like any other, and the player's best with each set of modifiers on a chart goes to
 phigros.tools, whatever their record without, with the play's stats. There the replay is judged again with the same
-rules, and counts on the chart's **Modifiers** leaderboard only: a row for each set a player played with, by total. The replay picker's **With modifiers** checkbox shows that leaderboard in the game.
+rules, and counts on the chart's **Modifiers** leaderboard, a fan chart's too: a row for each set a player played
+with, by total. The replay picker's **With modifiers** checkbox shows that leaderboard in the game.
+
+It counts in the player's points too (see [Fan charts](Fan-charts)), never in their RKS: on the chart's worth times
+what its modifiers make of it. Nightcore, Half Time and Random rate the chart again as it's played, faster, slower
+or with its notes in other lanes (coo's `difficulty.factor`), and Easy, Hard Rock, Hidden and Flashlight multiply that
+by their percent above. A chart counts once in the points, with the play worth the most.
 
 The total is the score times every multiplier, rounded: `(score * num + den // 2) // den` with `num` the product of
 the percents that aren't 100 and `den` 100 for each of them, 1,409,444 at most. The replay keeps the score itself, and
