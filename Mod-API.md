@@ -480,6 +480,8 @@ Pages over the song list are made of copies of its own parts, so they look and m
 | `danger?` | `boolean` | makes yes red |
 | `grid?` | `{ cells: (string\|ConfirmTile)[], columns: integer, height: number, about: (fun(): ConfirmAbout)? }` | aligned columns, one is centered. about, asked every frame, is drawn under them where no would be (no = false) |
 | `input?` | `string` | a text box's placeholder: its text is returned second |
+| `value?` | `string` | the text box's text to start from |
+| `lines?` | `boolean` | the keyboard's enter starts a line instead of answering yes |
 | `progress?` | `fun(): number, string` | a bar from 0 to 1 and its message, redrawn |
 | `done?` | `fun(yes: boolean, text: string?)` | gets the choice of a popup asked for outside of a coroutine |
 
@@ -1967,20 +1969,26 @@ print(phigrospp.speed()) --> 0.75
 
 Returns `number`
 
-### `phigrospp.rechart(json, index?)`
+### `phigrospp.rechart(json, index?, extras?, folder?)`
 
 Gives the song being played another chart: the official json text (formatVersion 3, what `phigrospp.phc` returns),
 or with `index` only that line's json, at that index (from 0). The notes from the song's time on come back unjudged.
 The play no longer counts (`phigrospp.counts(false)`). Lines are made or removed to match, any number of them.
+Given a `folder`, a whole chart takes `extras` (what `phigrospp.phc` returns second, nil for none) in place of the
+extras it had, their files read from that folder.
 ```lua
 phigrospp.rechart(phigrospp.phc(phigrospp.read(phigrospp.dir() .. "IN.phc")))
 phigrospp.rechart('{"bpm":120,"notesAbove":[],...}', 2)
+local json, extras = phigrospp.phc(phigrospp.read(phigrospp.dir() .. "IN.phc"))
+phigrospp.rechart(json, nil, extras, phigrospp.dir())
 ```
 
 | Parameter | Type | |
 |---|---|---|
 | `json` | `string` |  |
 | `index?` | `integer` |  |
+| `extras?` | `string` |  |
+| `folder?` | `string` |  |
 
 ### `phigrospp.preview(t?, rate?, silent?)`
 
@@ -2020,9 +2028,9 @@ Returns `number?, number?, boolean?`
 
 ### `phigrospp.viewport(rect?)`
 
-Draws the song being played in a part of the screen, `{ x, y, width, height }` from 0 to 1 from its bottom left, score
-and pause button included, the rest of the screen left to the mod. Without one it takes the whole screen again, as it
-does once the song is left or the mods reload.
+Draws the song being played in a part of the screen, `{ x, y, width, height }` from 0 to 1 from its bottom left, score,
+pause button and the chart's shader effects included, the rest of the screen left to the mod. Without one it takes the
+whole screen again, as it does once the song is left or the mods reload.
 ```lua
 phigrospp.viewport({ 0, 0.29, 0.62, 0.62 }) -- the top left, as the chart editor shows it
 phigrospp.viewport()
@@ -2555,6 +2563,21 @@ phigrospp.charts.remove("Drafts")
 | Parameter | Type | |
 |---|---|---|
 | `code` | `string` |  |
+
+### `phigrospp.charts.manifest(pez)`
+
+The keys of a .pez's manifest (its `info.yml`, or the older `info.txt`), as Phira reads them. An error says why
+there's none.
+```lua
+local info = phigrospp.charts.manifest(pez)
+print(info.chart, info.music) --> 41412.json	41412.ogg
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `pez` | `string` |  |
+
+Returns `table<string, string>`
 
 ### `phigrospp.charts.music(id)`
 
