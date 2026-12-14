@@ -42,6 +42,12 @@ game of `phigrospp/GAMES`, and the strings and names of the core and `mods/`. No
 needed to build it. A release carries it signed by the release key ([[Updates]]), and phigros.tools patches with the
 latest release's once the page checked that signature.
 
+Discord's SDK, which shows the player's Discord status once they linked their account, isn't ours to put in it: the
+pack names its sha256 and a release carries it next to the pack (`libdiscord_partner_sdk.dylib`, the library of its
+xcframework's `ios-arm64` slice), which phigros.tools keeps and checks against it. `make ipa` takes it from
+`DISCORD_IOS` (`../sdks/ios/libdiscord_partner_sdk.dylib`). The patched app gets it in `Frameworks/` and opens
+`discord-1581744158765220013:` links, how the Discord app hands the account back.
+
 iOS doesn't let an app change its code, so `scripts/ipa.ts` writes the hooks into `UnityFramework` beforehand:
 every method the core and `mods/` may hook (its name is a string or a table key in them, its class a name in them)
 jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. It finds the methods as
