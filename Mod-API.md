@@ -1467,6 +1467,32 @@ print(phigrospp.feature("android.hardware.telephony")) --> false on a tablet
 
 Returns `boolean`
 
+### `phigrospp.presence(status)`
+
+Shows a status on the player's Discord profile, through the Discord app of the device (nothing on iOS), nil clears
+it. Discord takes 5 every 20 seconds: the built-in Discord status (`mods/presence.lua`) already sends one, so a mod
+only calls this to show something else. Times are Unix seconds: from `start` it counts up, to `ends` down. `name`
+is what the player plays, "Phigros++" when not given. Up to 2 `buttons` link to pages (others see them, the player
+doesn't), a `party` shows "(size of max)".
+```lua
+phigrospp.presence({ details = "Glaciaxion", state = "IN Lv.12", start = os.time() })
+phigrospp.presence({ details = "Editing a chart", image = "https://example.com/cover.png", imageText = "My chart" })
+phigrospp.presence({ details = "In a room", party = { id = "abc", size = 3, max = 8 },
+  buttons = { { label = "Watch the room", url = "https://phigros.tools/rooms/abc" } } })
+phigrospp.presence(nil)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `status` | `{ name?: string, details?: string, state?: string, start?: integer, ends?: integer, image?: string, imageText?: string, icon?: string, iconText?: string, buttons?: { label: string, url: string }[], party?: { id: string, size: integer, max: integer } }?` |  |
+
+### `phigrospp.presenceAvailable`
+
+`boolean`
+
+Whether `phigrospp.presence` shows anything: false on iOS, without the Discord app, and in an app patched by an
+installer without Discord's SDK.
+
 ### `phigrospp.frameRate(hz?)`
 
 Asks Android to keep the screen at this rate when idle, none for the fastest.
@@ -2380,6 +2406,15 @@ Returns `string`
 The player's "name#0042" on phigros.tools, nil without a profile.
 ```lua
 print(phigrospp.tag()) --> ggmolly#4141
+```
+
+Returns `string?`
+
+### `phigrospp.profileLink()`
+
+The page of the player's profile on phigros.tools, nil without a profile or while it's unlisted.
+```lua
+print(phigrospp.profileLink()) --> https://phigros.tools/players/8f3a...
 ```
 
 Returns `string?`
