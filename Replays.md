@@ -27,7 +27,10 @@ to 16×. Fast speeds and seeking play the recorded frames several at a time insi
 (`phigrospp.jump(0)`), clears the score and plays fast from the start up to there, so every speed judges exactly like
 the recording. Another tap hides the player. The game's pause button is a cross that goes back to the song list.
 
-The seek bar marks every good (blue), bad and miss (red) where it happened. Mods read them with
+The seek bar marks every good (blue), bad and miss (red) where it happened. The eye button of the player (or Judgement
+colours in replays in the Phigros++ tab) draws those notes in the same colours from the moment they show, to see which
+note of a busy part was missed, as the Judgement colours switch of the player's settings on phigros.tools does. A live
+play can't know its notes ahead, so it has no colours. Mods read the marks with
 `phigrospp.replay.marks()` and add buttons to the player with `phigrospp.replay.button`: the
 [Practice](https://github.com/ggmolly/phigrospp-practice) mod's one starts the song again
 (`phigrospp.replay.takeover()`) as a practice of the mistakes nearest to where the replay was.

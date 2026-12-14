@@ -1391,10 +1391,11 @@ local sprite = phigrospp.asset(CS.UnityEngine.Sprite.Create(texture, { 0, 0, 64,
 
 Returns `Unity`
 
-### `phigrospp.sprite(n, shape)`
+### `phigrospp.sprite(n, shape, border?)`
 
 A white `n` by `n` sprite drawn from `shape(x, y)`, the distance in pixels from a pixel to the shape's edge (negative
-inside), its centre at 0, 0. The Image showing it tints it.
+inside), its centre at 0, 0. The Image showing it tints it. Given a `border`, that many pixels of each side keep
+their size when it's drawn sliced (an Image's type Sliced, a SpriteRenderer's drawMode 1).
 ```lua
 local disc = phigrospp.sprite(64, function(x, y) return math.sqrt(x * x + y * y) - 30 end)
 ui.rect(parent, "my-dot", { 0, 0 }, { 64, 64 }, ui.colours.gold).sprite = disc
@@ -1404,6 +1405,7 @@ ui.rect(parent, "my-dot", { 0, 0 }, { 64, 64 }, ui.colours.gold).sprite = disc
 |---|---|---|
 | `n` | `integer` |  |
 | `shape` | `fun(x: number, y: number): number` |  |
+| `border?` | `integer` |  |
 
 Returns `Sprite`
 
@@ -1835,6 +1837,7 @@ A judged note.
 | `score` | `integer` | the play's score with this hit |
 | `x` | `number?` | screen pixels, nil while a replay is sought |
 | `y` | `number?` |  |
+| `id` | `integer` | the note, the same in every play of the chart: its `ChartNote.noteCode` |
 
 ### `Stats`
 
