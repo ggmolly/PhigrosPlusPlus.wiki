@@ -14,7 +14,8 @@ phigros.tools. A room without one is open to anyone, shows live on `phigros.tool
 there. That page's "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens the game in the room, asking for
 the password when there's one. Invite, in the room, lists the player's friends who are online ([[Friends]]): a tap
 sends one a toast that joins the room. The friends of a player who shows online also see the room without a password
-they sit in, with a Join that does the same, and never one with a password.
+they sit in, with a Join that does the same, and never one with a password. So does the Join of the player's Discord
+status (on Android): it opens `phigros.tools/_discord/join?secret=<id>`, which goes on to the room's page.
 
 ## In a room
 
