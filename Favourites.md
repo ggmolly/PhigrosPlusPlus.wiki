@@ -41,3 +41,11 @@ on the profile without showing on the site, which lists the game's own songs: th
 device that has downloaded it. The
 server keeps a profile's favourites in its database (`web/server/favourites.ts`), 1000 at most, and takes 200 changes
 per request.
+
+## Shown to others
+
+A profile's page shows its last starred songs under Favourites, and all of them at `/players/<id>/favourites`, whose
+link preview is the card the Discord bot's `/favorites` draws: the 30 last starred, the last first. The player's own
+Overview has a "Show on my profile" switch there, on until they turn it off (`PATCH /api/favourites` with
+`{"hidden": true}`, signed): hidden favourites leave their page, its preview and the bot, and stay theirs in the game
+and the browser.
