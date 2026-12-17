@@ -782,6 +782,19 @@ A screen sliding in over a canvas and its shade.
 
 What they're drawn in, and a level's plate.
 
+### `ui.colour(hex)`
+
+A `"#rrggbb"` or `"#rrggbbaa"` hex string as a colour.
+```lua
+image.color = ui.colour("#f5f25b")
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `hex` | `string` |  |
+
+Returns `Colour`
+
 ### `ui.slide(start, seconds?)`
 
 How far a move begun at `start` (a `now()`) and lasting `seconds` went, from 0 to 1, slow at both ends: 0.35 seconds
@@ -1538,7 +1551,8 @@ Returns `integer`
 
 ### `phigrospp.targetFrameRate()`
 
-The frame rate Unity aims for (`Application.targetFrameRate` can't be read on iOS).
+The frame rate Unity aims for. On iOS, where `Application.targetFrameRate` can't be read, it's the screen's top
+refresh rate (`phigrospp.refreshRate`), what the game's asked rate is capped at there.
 ```lua
 print(phigrospp.targetFrameRate()) --> 240
 ```
@@ -1632,6 +1646,23 @@ end)
 | `done?` | `fun(status: integer, body: string)` |  |
 
 Returns `UnityWebRequest\|integer, string?`
+
+### `phigrospp.signed(method, path, body?, done?)`
+
+`phigrospp.request` signed as the player, so phigros.tools knows who asks. Signed requests go one at a time, in order,
+and wait the same without `done`.
+```lua
+phigrospp.signed("PUT", "/api/fancharts/" .. hash, text, function(status) print(status) end)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `method` | `string` |  |
+| `path` | `string` |  |
+| `body?` | `string` |  |
+| `done?` | `fun(status: integer, body: string)` |  |
+
+Returns `integer?, string?`
 
 ### `phigrospp.wait(start)`
 
@@ -1974,7 +2005,8 @@ phigrospp.jump(40.5, 60, 42.5)
 
 Puts the song being played back at its start in place, every note unjudged and nothing scored, the music waiting
 like a fresh start. In Challenge Mode the run starts again from its first song instead. Returns whether it could:
-not while `phigrospp.pausing()` is false nor in the chapter 9 secret challenge, which the game never retries.
+not while `phigrospp.pausing()` is false, once the song reached its end (its result screen is coming) nor in the
+chapter 9 secret challenge, which the game never retries.
 ```lua
 button("Restart", phigrospp.restart)
 on("restart", function() print("again") end)
