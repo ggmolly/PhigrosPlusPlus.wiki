@@ -93,7 +93,7 @@ used most.
 | `jump` | the song jumped (`phigrospp.jump`) | the time jumped to |
 | `restart` | the song was put back at its start (`phigrospp.restart`), or a preview became a play (`phigrospp.preview(false)`) | |
 | `replays` | a replay was recorded or deleted | its path |
-| `best` | a recorded play beat or tied the chart's record (with modifiers, or on a fan chart: the best of the player's replays with the same ones, of the same file) | its replay's path |
+| `best` | a recorded play beat or tied the chart's record (with modifiers it ranks with, or on a fan chart: the best of the player's replays with the same ones, of the same file) | its replay's path |
 | `link` | the app was opened or brought back by a `phigrospp://` link (the core plays `play/<song>/<level>?mods=&seed=` and watches `replay/<sha256>` ones, see [[Replays]]) | the url |
 | `room` | the room the player is in changed ([[Rooms]]) | the room, nil once out of it |
 | anything else | `phigrospp.emit` was called with it, for mods talking to each other | what it was given |
@@ -1757,10 +1757,11 @@ Returns `{ path: string, header: table }[]`
 
 ### `phigrospp.replay.bests(list)`
 
-Of a chart's replays, the best for each set of modifiers, by its bits.
+Of a chart's replays, the best for each set of modifiers they rank with (`phigrospp.modifiers.ranked`), by its
+bits. Those ranking without any aren't in it.
 ```lua
 local best = phigrospp.replay.bests(phigrospp.replay.list(id, "IN"))
-print(best[0] and best[0].header.score) -- the best without modifiers
+print(best[16] and best[16].header.score) -- the best with Hard Rock
 ```
 
 | Parameter | Type | |
@@ -2176,7 +2177,8 @@ Returns `boolean`
 ### `phigrospp.counts(value?)`
 
 Whether the song being played counts, false for a replay. A play with modifiers counts: it's recorded, and saves
-nothing either. Given false, it doesn't: not recorded, its result shows without saving.
+nothing unless it ranks without any (`phigrospp.modifiers.ranked`). Given false, it doesn't: not recorded, its
+result shows without saving.
 ```lua
 on("song", function() phigrospp.counts(false) end) -- a practice play saves nothing
 print(phigrospp.counts()) --> false
@@ -2243,6 +2245,21 @@ print(phigrospp.modifiers.total(1000000, 16)) --> 1060000
 | Parameter | Type | |
 |---|---|---|
 | `score` | `integer` |  |
+| `mods` | `integer` |  |
+
+Returns `integer`
+
+### `phigrospp.modifiers.ranked(mods)`
+
+The modifiers a play ranks with: Sudden Death and Perfect change neither the chart nor the score, so a play with
+only them saves and ranks as one without.
+```lua
+print(phigrospp.modifiers.ranked(16 | 32)) --> 16
+print(phigrospp.modifiers.ranked(16384)) --> 0
+```
+
+| Parameter | Type | |
+|---|---|---|
 | `mods` | `integer` |  |
 
 Returns `integer`
