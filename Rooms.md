@@ -119,7 +119,7 @@ asks for the stream from the part it missed, the server keeps the match's stream
 | `start` | To those who play, with the `seed` |
 | `chat` | A `player` id and their `text`, never to a browser |
 | `frames` | A `player` id and their `data`, to those who follow them |
-| `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `queue` (it's full), `elsewhere`, `no-profile` or `auth` |
+| `error` | `password`, `gone`, `full`, `kicked`, `rooms`, `queue` (it's full), `elsewhere`, `no-profile`, `auth` or `banned` (to a game of `protocol` 3 or more) |
 
 Rooms live in the server's memory: a restart hands them to the next server through Dragonfly, games reconnect to their
 seats and matches go on, only a crash closes them. The matches of rooms without a password are kept in

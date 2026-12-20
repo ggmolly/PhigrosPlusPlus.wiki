@@ -130,7 +130,7 @@ A second device of the same player takes the place of the first, which stays out
 | `challenge` | The `player` challenging, their verified `replay` of a `song` and `level` with its `mods`, `seed` and `score`, and for a fan chart its `file` and `title` |
 | `profile` | The player's profile changed elsewhere (`id`, `name`, `number`, `intro`), to a game of `protocol` 1 or more ([[phigros.tools]]) |
 | `settled` | A challenge settled: the other `player`, the `song`, `level`, the challenge's `score`, the `result` of the play settling it, and whether this player `sent` it, with the `title` of a fan chart |
-| `error` | `unknown`, `self` or `full` for a friend refused, `unsent` or `unverified` for a challenge refused, `slow` past a limit, `elsewhere`, `no-profile` or `auth` |
+| `error` | `unknown`, `self` or `full` for a friend refused, `unsent` or `unverified` for a challenge refused, `slow` past a limit, `elsewhere`, `no-profile`, `auth` or `banned` (to a game of `protocol` 3 or more) |
 
 Who asked whom is kept in the server's database (`friends`: a row per request, two players are friends once both
 asked), and so are the challenges until they expire (`challenges`: who sent which replay to whom, in `replay` or in `fan` for a fan chart's, whether they heard
