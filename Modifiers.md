@@ -1,8 +1,8 @@
 # Modifiers
 
-The song list has a **Modifiers** switch next to Mirror: it opens them, and the song then plays with the picked
-ones, like osu!'s mods. Under the tiles, the last one picked that's still on says what it does. The picks stay until
-the game closes, and show over Play.
+The song list and chapter 8's song screen have a **Modifiers** switch next to Mirror: it opens them, and the song then
+plays with the picked ones, like osu!'s mods. Under the tiles, the last one picked that's still on says what it does.
+The picks stay until the game closes, and show over Play.
 
 | | Bit | Score | What it does |
 |---|---|---|---|
@@ -12,7 +12,7 @@ the game closes, and show over Play.
 | NC Nightcore | 512 | ×1.12 | the song at 1.25×, its pitch following, with drums |
 | HD Hidden | 8 | ×1.06 | notes fade out as they reach their line |
 | FL Flashlight | 1024 | ×1.12 | notes only show near their line, nearer from 100 and 200 combo, in the dark |
-| SD Sudden Death | 32 | ×1 | the song ends when the combo breaks, back to the song list with nothing kept of it |
+| SD Sudden Death | 32 | ×1 | the song ends when the combo breaks, back to the song list (or chapter 8's screen) with nothing kept of it |
 | PF Perfect | 16384 | ×1 | the song starts again at anything but a perfect |
 | RD Random | 2097152 | ×1 | the notes change lanes |
 
