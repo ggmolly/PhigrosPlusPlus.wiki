@@ -37,6 +37,13 @@ the save if it's uploaded, and what waits in the outbox), the recovery phrase, a
 | Upload over mobile data | on | Off, uploads wait for Wi-Fi. Only on devices with a mobile network |
 | Unlisted profile | off | Left out of the leaderboards, the profile's link still opens |
 
+A play while Lua that neither the release key nor the registry signed runs (a file of `phigros++/mods/` or
+`phigros++/core/`, an installed mod its author's key in the registry didn't sign, or an eval) is unranked: its score
+is kept in `phigros++/unranked` and the save's record of that exact score is never sent, only its replay counts once
+the site verified it. So is a play on Android while a tool reads or changes the game from inside it
+(`phigrospp.tool()`: a process tracing it, or Frida, Xposed, LSPosed or Substrate in its memory), which the game
+tells phigros.tools once (`POST /api/tools`) for its admins to see next to the device.
+
 The profile is kept in `phigros++/profile.lua`.
 
 A save syncs with one profile only, kept in `phigros++/save-owner`: the profile that signed up or first signed in with
