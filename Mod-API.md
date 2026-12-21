@@ -83,6 +83,7 @@ used most.
 | `update` | every frame | |
 | `load`, `unload` | the mods loaded, they're about to reload | |
 | `scene` | the game changes screen, and once after load | its name: `"ChapterSelector"`, `"SongSelector"`, `"Level"`... |
+| `songs` | a song screen opened, after its `scene`: the song list, or chapter 8's own. `ui.switch` and `ui.sideButton` go there | a `SongScreen` |
 | `setting` | the player changed a setting | its label and value |
 | `song` | a song starts | the `Chart` |
 | `chart` | a song's Chart as the game loaded and mirrored it, before it's laid out: what it's given then is what plays | the game's Chart |
@@ -842,11 +843,13 @@ Returns `GameObject`
 
 ### `ui.sideButton(play, slot, sprite, fn)`
 
-A copy of a play button `slot` slots left of it, showing a sprite.
+A copy of a play button left of it, showing a sprite. The copies line up in the order of their `slot`, closing up
+the slots no button took (chapter 8's screen has no replays button). It fades in and out with the play button.
 ```lua
-local selector = CS.UnityEngine.Object.FindObjectOfType(CS.SongSelectorControl)
-local bot = ui.sideButton(selector.startButton, 2, ui.icon("eye"), function() toast("Autoplay") end)
-bot:SetActive(false) -- a GameObject
+on("songs", function(screen)
+  local bot = ui.sideButton(screen.play, 2, ui.icon("eye"), function() toast("Autoplay") end)
+  bot:SetActive(false) -- a GameObject
+end)
 ```
 
 | Parameter | Type | |
@@ -875,14 +878,12 @@ end)
 
 ### `ui.switch(label, lit, fn)`
 
-A switch like the song list's Mirror one, after it and those already there: lit while `lit` says so, `fn` runs on
+A switch like a song screen's Mirror one, after it and those already there: lit while `lit` says so, `fn` runs on
 a tap. `label` is its text, or a function giving it each frame. One that would reach the buttons left of Play
 starts a line under Mirror.
 ```lua
 local practice = setting("Practice", false)
-on("scene", function(name)
-  if name == "SongSelector" then ui.switch("Practice", practice, function() practice(not practice()) end) end
-end)
+on("songs", function() ui.switch("Practice", practice, function() practice(not practice()) end) end)
 ```
 
 | Parameter | Type | |
@@ -1878,6 +1879,15 @@ phigrospp.replay.button("play", phigrospp.replay.takeover) -- play on from where
 
 ## Playing
 
+### `SongScreen`
+
+A screen to pick a song on: the song list, or chapter 8's own.
+
+| Field | Type | |
+|---|---|---|
+| `play` | `Unity` | its Play button |
+| `locked` | `fun(): boolean` | whether the song picked is locked, which Play can't start |
+
 ### `Chart`
 
 A song's chart as it starts.
@@ -2437,7 +2447,8 @@ end)
 
 ### `phigrospp.selected()`
 
-The chart picked on the song list, nothing elsewhere or while the list is empty.
+The chart picked on a song screen, nothing elsewhere, while the song list is empty or while chapter 8's shows no
+song.
 ```lua
 local id, difficulty = phigrospp.selected()
 if id then print(id, difficulty) end --> Glaciaxion.SunsetRay.0	IN
