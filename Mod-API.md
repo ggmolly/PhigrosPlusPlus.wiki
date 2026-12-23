@@ -500,8 +500,8 @@ Pages over the song list are made of copies of its own parts, so they look and m
 | Field | Type | |
 |---|---|---|
 | `count` | `integer` |  |
-| `row` | `fun(row: Unity, i: integer)` | sets a SongListItem |
-| `selected?` | `fun(row: Unity, i: integer)` | sets the middle one's songName, artist, level and levelText |
+| `row` | `fun(row: Unity, i: integer)` | sets a SongListItem, its lock is off |
+| `selected?` | `fun(row: Unity, i: integer)` | sets the middle one's songName, artist, level, levelText and locked |
 | `select?` | `fun(i: integer)` | runs when it changes |
 
 ### `Page`
