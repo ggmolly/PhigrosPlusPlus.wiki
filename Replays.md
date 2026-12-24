@@ -15,6 +15,10 @@ is fed back with its touches, song time and delta time, so the game judges exact
 play that jumped in its song (`phigrospp.jump`, the SKIP button) makes the same jumps with its music. The replay ends on
 the game's result screen with every step that saves or unlocks something skipped, and its retry button watches it again.
 
+The page also lists the player's replays that phigros.tools has and the device doesn't, as after installing the game
+again (`POST /api/replays/mine`), and downloads the chosen one. The bin leaves an empty file in a replay's place, so the
+copy phigros.tools has isn't listed again.
+
 Pages of phigros.tools open the game: a replay's Watch in game is a `phigrospp://replay/<sha256>` link, which downloads
 that replay and watches it from any screen, and its Play in game a `phigrospp://play/<song>/<level>?mods=<bits>&seed=<n>`
 link (the song's id without its `.0`), which starts the chart with the replay's modifiers and seed for the player to

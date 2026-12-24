@@ -62,6 +62,8 @@ messages it understands beyond the first ones, so the server never sends a game 
 With sync on, a play that beats the chart's record sends its replay to `POST /api/replays`
 (`phigrospp/lua/sync.lua`). Every play is still kept on the device, unsigned, and a replay is signed with the player's
 key when it's sent. A replay the server didn't get waits in `phigros++/outbox` and goes again at every scene change.
+`POST /api/replays/mine`, signed, gives back every replay the player sent of a chart: `{ id, level }`, or `{ file }` with
+the SHA-512 of a fan chart's file.
 
 The trophy next to the chapter screen's settings shows the leaderboard without sync (`GET /api/players`,
 `phigrospp/lua/leaderboard.lua`): the players by RKS 50 at a time, counting every record or verified replays only, and
