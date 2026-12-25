@@ -20,8 +20,11 @@ With Both, the two sites are asked at the same time and their rows merged in the
 sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a
 toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of the
 division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level
-or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when
-several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither.
+or a difficulty, so those two filters are applied on the device, a few pages at a time. Easiest and Hardest go straight
+to the first page in the range of difficulty and end after its last. When 600 of Phira's charts in a row had nothing
+to show, the list ends with a row saying how many charts were read, and tapping it keeps searching. Phira's search
+looks for one text: the title, or the charter when there is no title, the device then checking the charter of what it
+found. Most played and Most liked sort PhiZone alone, Phira counts neither.
 
 ## What is downloaded
 

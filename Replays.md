@@ -19,11 +19,17 @@ The page also lists the player's replays that phigros.tools has and the device d
 again (`POST /api/replays/mine`), and downloads the chosen one. The bin leaves an empty file in a replay's place, so the
 copy phigros.tools has isn't listed again.
 
+The result screen of a recorded play has a "Watch replay" button right of its retry one. It isn't there in a room, in
+a challenge mode run nor on a chart the song list doesn't have unlocked yet, and when the story goes on from the result
+screen it says to leave with the arrow first.
+
 Pages of phigros.tools open the game: a replay's Watch in game is a `phigrospp://replay/<sha256>` link, which downloads
 that replay and watches it from any screen, and its Play in game a `phigrospp://play/<song>/<level>?mods=<bits>&seed=<n>`
 link (the song's id without its `.0`), which starts the chart with the replay's modifiers and seed for the player to
 play. A chart's page has the same Play in game for each level, without modifiers. On a chart the player hasn't
-unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts.
+unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts. A replay of
+a [[Fan charts|fan chart]] is watched on the very file it was played on: when the device lacks it or has another version,
+the game offers to download it first. A play link asks for a file the same way with `&file=<SHA-512>`.
 
 A tap during a replay shows the player: a seek bar, restart, 5 seconds back and forward, pause and a speed from 0.25×
 to 16×. Fast speeds and seeking play the recorded frames several at a time inside one screen frame (as many as fit in
@@ -34,7 +40,9 @@ the recording. Another tap hides the player. The game's pause button is a cross 
 The seek bar marks every good (blue), bad and miss (red) where it happened. The eye button of the player (or Judgement
 colours in replays in the Phigros++ tab) draws those notes in the same colours from the moment they show, to see which
 note of a busy part was missed, as the Judgement colours switch of the player's settings on phigros.tools does. A live
-play can't know its notes ahead, so it has no colours. Mods read the marks with
+play can't know its notes ahead, so it has no colours. The last button goes to one second before the next bad or miss, and
+back to the first one after the last. Mistakes less than a second apart are one stop, goods only count in a replay without
+any bad or miss, and a replay without mistakes doesn't have the button. Mods read the marks with
 `phigrospp.replay.marks()` and add buttons to the player with `phigrospp.replay.button`: the
 [Practice](https://github.com/ggmolly/phigrospp-practice) mod's one starts the song again
 (`phigrospp.replay.takeover()`) as a practice of the mistakes nearest to where the replay was.

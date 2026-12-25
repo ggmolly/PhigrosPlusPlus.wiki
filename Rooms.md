@@ -9,11 +9,12 @@ room.
 The tab with two people next to the chapter screen's leaderboard lists the open rooms (`GET /api/rooms`), with
 "Create a room" on its right. Its top bar reads Rooms and Friends: tapping Friends shows the player's friends
 instead ([[Friends]]). A room has a name (24 characters at most, links are taken out, the player's name when
-empty) and may have a password: only the players who type it join, and nothing of what such a room plays shows on
-phigros.tools. A room without one is open to anyone, shows live on `phigros.tools/rooms/<id>` and keeps its matches
-there. That page's "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens the game in the room, asking for
-the password when there's one. Invite, in the room, lists the player's friends who are online ([[Friends]]): a tap
-sends one a toast that joins the room. The friends of a player who shows online also see the room without a password
+empty) and may have a password: only the players who type it or were invited join, and nothing of what such a room
+plays shows on phigros.tools. A room without one is open to anyone, shows live on `phigros.tools/rooms/<id>` and
+keeps its matches there. That page's "Join in Phigros++" is a `phigrospp://room/<id>` link: it opens the game in the
+room, asking for the password when there's one. Invite, in the room, lists the player's friends who are online ([[Friends]]): a tap
+sends one a toast that joins the room, without typing its password (a player the host removed still can't join
+again). The friends of a player who shows online also see the room without a password
 they sit in, with a Join that does the same, and never one with a password. So does the Join of the player's Discord
 status (on Android): it opens `phigros.tools/_discord/join?secret=<id>`, which goes on to the room's page.
 

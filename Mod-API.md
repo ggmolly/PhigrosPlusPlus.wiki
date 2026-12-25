@@ -314,8 +314,9 @@ Returns `number`
 ### `toast(message, options?)`
 
 A message at the bottom left of the screen, for 4 seconds unless told: three show at once, the next ones wait their
-turn. Never over a song: one made meanwhile shows once it's left. One saying what another on screen or waiting says
-isn't made, whatever its icon. A tap dismisses a toast, and so does the function it returns.
+turn. Never over a song, unless `phigrospp.preview` holds it: one made meanwhile shows once it's left. One saying
+what another on screen or waiting says isn't made, whatever its icon. A tap dismisses a toast, and so does the
+function it returns.
 ```lua
 toast("Saved")
 toast("Saved", 8)
@@ -873,6 +874,21 @@ end)
 | Parameter | Type | |
 |---|---|---|
 | `icon` | `Icon` |  |
+| `label` | `string` |  |
+| `fn` | `fun()` |  |
+
+### `ui.resultButton(label, fn)`
+
+A slanted button of the result screen, right of its retry one and of those already there: asked for once the
+"LevelOver" scene is told. It hides with the retry button.
+```lua
+on("scene", function(name)
+  if name == "LevelOver" then ui.resultButton("Again", function() toast("Again") end) end
+end)
+```
+
+| Parameter | Type | |
+|---|---|---|
 | `label` | `string` |  |
 | `fn` | `fun()` |  |
 
@@ -1775,7 +1791,8 @@ Returns `table`
 ### `phigrospp.replay.action(icon, fn)`
 
 A button of the replays' page (the clock next to the song list's Play), left of its bin, shown for the player's
-own replays: the function gets the chosen one's header.
+own replays: the function gets the chosen one's header, then its `path` on the device and its `sha`, the sha256
+phigros.tools has it under when it was downloaded from there.
 ```lua
 phigrospp.replay.action("send", function(header)
   toast(("%s %s: %07d"):format(header.id, header.difficulty, header.score))
@@ -1785,7 +1802,7 @@ end)
 | Parameter | Type | |
 |---|---|---|
 | `icon` | `Icon` |  |
-| `fn` | `fun(header: table)` |  |
+| `fn` | `fun(header: table, entry: { path: string, sha?: string })` |  |
 
 ### `phigrospp.replay.chunk(from)`
 
@@ -2076,6 +2093,18 @@ phigrospp.rechart(json, nil, extras, phigrospp.dir())
 | `index?` | `integer` |  |
 | `extras?` | `string` |  |
 | `folder?` | `string` |  |
+
+### `phigrospp.offset(seconds)`
+
+Changes the offset of the chart being played, the seconds of music before its time 0, heard at once: the music goes
+on and the notes move against it.
+```lua
+phigrospp.offset(0.415)
+```
+
+| Parameter | Type | |
+|---|---|---|
+| `seconds` | `number` |  |
 
 ### `phigrospp.preview(t?, rate?, silent?)`
 

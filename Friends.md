@@ -17,8 +17,9 @@ just entered closes the friends, and the friends opened from a room hide it unti
   they do, while they still see their friends.
 - **Allow spectating**, next to it, lets friends watch the player's plays, or not.
 
-Under it are the requests to answer, then the friends: those playing first with their chart or the room without a
-password they sit in ("In <room>"), those online, those offline, and the requests sent. Tapping a row accepts or
+Under it are the challenges received and still open (below), the requests to answer, then the friends: those playing
+first with their chart or the room without a password they sit in ("In <room>"), those online, those offline, and the
+requests sent. Tapping a row plays a challenge or watches its replay, accepts or
 declines a request, takes one back, removes a friend, watches their play, or joins their room as its
 `phigrospp://room/<id>` link does. Both checkboxes are settings of the Phigros++ tab too, with "Tell me when a friend
 comes online or leaves" and "Tell me when someone beats my best" (below).
@@ -72,16 +73,21 @@ result screen is left, or in a menu, is a toast instead, louder for a climb in r
 A player challenges a friend to beat one of their replays. The result screen of a play whose replay goes to
 phigros.tools (a best, with Sync uploading replays) has a "Challenge a friend" button right of its retry button, and
 the replays' page (the clock next to Play) has a trophy left of the bin for the player's own replays. Both open the
-friends' screen showing the friends alone, and tapping one sends the challenge. The server takes it once it has the
-replay of that result from that player (`unsent` until it arrived, `unverified` when its touches gave another result).
+friends' screen showing the friends alone, and tapping one uploads the replay when it's on the device only, whatever
+Sync uploads, then sends the challenge. A replay phigros.tools can't take is told in a toast, and nobody is challenged.
+The server takes the challenge once it has the replay of that result from that player (`unsent` until it arrived,
+`unverified` when its touches gave another result).
 A fan chart's replay can be a challenge when it was played without modifiers, the only ones phigros.tools takes.
 
 The friend hears of it once the worker verified the replay: right away while their game is open, at its next
-connection otherwise. Their toast reads "Name#0042 challenges you: 0987654 on Song IN" (the total the modifiers give)
-and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed
+connection otherwise. Their toast reads "Name#0042 challenges you: 0987654 on the IN of Song" (the total the modifiers
+give) and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed
 (`phigrospp.play`), or says the chart isn't unlocked and starts nothing, as rooms do. A fan chart the friend doesn't
 have is offered from its site first, as rooms do too. That play's replay goes to
-phigros.tools even when it's no best.
+phigros.tools even when it's no best. A missed toast loses nothing: the challenges still open are the first rows of the
+friends' screen ("Beat 0987654 on the IN of Song"), read when it opens (`POST /api/challenges`), and tapping one plays
+it as the toast does or watches its replay. A challenge can't be played from a room, it waits there until the room is
+left.
 
 The friend's next verified play of that chart, level, modifiers and seed settles it, and both players hear how it went
 while their game is open: "Name#0042 challenged you on Song IN: you beat it by 12,340" for the one challenged, "Name#0042

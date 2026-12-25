@@ -23,8 +23,13 @@ paused or the song ends.
 The lane has two views: Notes, and Events, which shows the tracks of the layer picked (0 to 4) where a tap makes an
 event one beat long and its edges drag. Two fingers zoom and move through the song. Tapping a note, an event or a line
 opens its sheet, and the top menu holds the tempo (BPM list and offset), the stage settings, the effects and videos,
-the undo history and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy does on a
-Phira chart downloaded in [[Fan charts|Fan-charts]].
+the undo history, Check and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy
+does on a Phira chart downloaded in [[Fan charts|Fan-charts]].
+
+Tempo finds a BPM from taps along the song (4 at least, starting over after 2 seconds without one) for the tempo point
+at the playhead, and moves the offset by 1 or 5 ms while the song plays. Check lists what is wrong with the chart by
+kind, such as duplicate notes or events past the end of the song: picking one selects what's at fault and moves the
+song there. Details, on My charts, shows the difficulty the notes are rated at next to the one typed, and can use it.
 
 ## On phigros.tools
 

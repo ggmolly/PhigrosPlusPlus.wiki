@@ -46,7 +46,8 @@ Discord's SDK, which shows the player's Discord status once they linked their ac
 pack names its sha256 and a release carries it next to the pack (`libdiscord_partner_sdk.dylib`, the library of its
 xcframework's `ios-arm64` slice), which phigros.tools keeps and checks against it. `make ipa` takes it from
 `DISCORD_IOS` (`../sdks/ios/libdiscord_partner_sdk.dylib`). The patched app gets it in `Frameworks/` and opens
-`discord-1581744158765220013:` links, how the Discord app hands the account back.
+`discord-1581744158765220013:` links, how the Discord app hands the account back. It opens the `phigrospp://` links of
+phigros.tools as well, unless its patch predates this: it's then patched again.
 
 iOS doesn't let an app change its code, so `scripts/ipa.ts` writes the hooks into `UnityFramework` beforehand:
 every method the core and `mods/` may hook (its name is a string or a table key in them, its class a name in them)
