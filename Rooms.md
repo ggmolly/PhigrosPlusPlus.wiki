@@ -42,8 +42,12 @@ story plays the hidden song while the room counts the one picked, and the others
 
 Everyone plays the room's chart their own way. A player's row shows the level and modifiers they play it with: as
 the chart was added, until they tap the level under the cover (which goes to the next level of the song they have
-unlocked) or Modifiers. A chart with effects of its own plays without modifiers, as it does alone. A match ranks its
-plays by the total their modifiers give the score, whatever the levels played.
+unlocked) or Modifiers. A chart with effects of its own plays without modifiers, as it does alone.
+
+A match ranks its plays by accuracy rather than score, so where a miss breaks the combo doesn't matter. Players on
+different levels are compared by the RKS their accuracy gives on the constant of the level they played, times the
+multiplier of their modifiers: a harder level played well goes first. A fan chart has no constant and an accuracy
+under 70% gives no RKS, so those plays compare their accuracy times the multiplier. The score only settles ties.
 
 Tapping a player's row, anyone can ask them to be a friend, and the host can make them host instead or remove them,
 who then can't join that room again. Tapping the room's name renames it.
@@ -56,15 +60,15 @@ chart is ready the host's Start sends them all into it, through the song list's 
 chart played with Random is shuffled from a seed the server draws, the same for everyone.
 
 A play in a room is a play like any other: recorded, saved by the game when it has no modifiers, and sent to
-phigros.tools with the player's toggles. While it lasts, the room's scores show on the left of the screen, best
-first ("Show the room's scores while playing"). The game sends its score once it changes, twice a second at most,
-and its result when the song ends. The others wait on it, so such a play can't be paused from its button nor
-started again (`phigrospp.pausing(false)`): Retry and Instant restart do nothing, and Perfect ends the song at
-anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its
-menu then resumes or quits. A player who leaves the song before its end gave up. The match is over once nobody plays
-any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then
-goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added
-takes its place.
+phigros.tools with the player's toggles. While it lasts, the room's accuracies and scores show on the left of the
+screen, ranked like the match over the notes judged so far ("Show the room's scores while playing"). The game sends
+its own as notes are judged, twice a second at most, and its result when the song ends. The others wait on it, so
+such a play can't be paused from its button nor started again (`phigrospp.pausing(false)`): Retry and Instant
+restart do nothing, and Perfect ends the song at anything but a perfect, as Sudden Death does. The game still pauses
+when the app goes to the background, and its menu then resumes or quits. A player who leaves the song before its end
+gave up. The match is over once nobody plays any more (or after 20 minutes), and everyone is back in the room with
+the match's ranking on their rows. The room then goes to the next chart of its queue, and stays on the one it played
+when nothing is queued: the next chart added takes its place.
 
 ## Spectating
 
